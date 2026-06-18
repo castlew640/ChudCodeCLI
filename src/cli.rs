@@ -8,22 +8,32 @@ use clap::{CommandFactory, Parser, ValueHint, error::ErrorKind};
 
 use crate::prompt::{PromptColor, PromptConfig, resolve_prompt_color};
 
-const ABOUT: &str = "Wrap Codex in a PTY relay and track quiet output internally.";
+const ABOUT: &str =
+    "DrunkCodex renders conservative silence prompts while wrapping Codex.";
 
 const LONG_ABOUT: &str = "\
-Wrap Codex in a PTY relay, track quiet output, and prepare playful prompts.
+DrunkCodex renders conservative silence prompts while wrapping Codex in a PTY
+relay.
 
-DrunkCodex is currently a Phase 3 wrapper for launching Codex.
+DrunkCodex launches Codex normally, watches child-output silence, and prints
+low-pressure drinking-game prompts during quiet stretches in interactive PTY
+mode.
 
 When stdin, stdout, and stderr are terminals, it runs the wrapped command in a
-PTY-backed interactive relay. Under redirects or CI-style non-TTY handles, it
-uses a conservative fallback relay.
+PTY-backed interactive relay. In that interactive PTY mode, prompts render only
+to DrunkCodex parent-terminal output; prompt bytes are never sent to Codex stdin
+or the child PTY stream.
+
+Under redirects or CI-style non-TTY handles, it uses a conservative fallback
+relay and does not render prompts.
 
 It forwards argv, cwd, environment, input, output, exit status, and termination
-intent. It also resolves prompt rendering settings for quiet-output prompts.
+intent. Prompt rendering can be disabled with --off, ANSI styling can be
+disabled with --no-color or NO_COLOR, and --max-prompts caps prompts per quiet
+stretch.
 
-Prompt packs, persistent config loading, custom prompt files, and release
-packaging are not active yet.";
+Prompt packs, persistent config loading, custom prompt files, effective-config
+inspection, and release packaging are not active yet.";
 
 const AFTER_HELP: &str = "\
 Examples:
@@ -31,9 +41,14 @@ Examples:
   drunkcodex codex -m gpt-5
   drunkcodex -- codex --help
   drunkcodex --dry-run codex -m gpt-5
+  drunkcodex --off codex
+  drunkcodex --no-color codex
+  drunkcodex --max-prompts 2 codex
 
-Config path: config loading is inactive in Phase 3; later phases will use a
-documented drunkcodex.toml config file.";
+NO_COLOR=1 also disables DrunkCodex prompt ANSI styling.
+
+Config path: persistent config loading is inactive in Phase 3; later phases
+will use a documented drunkcodex.toml config file.";
 
 #[derive(Debug, Parser)]
 #[command(

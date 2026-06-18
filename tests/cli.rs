@@ -12,15 +12,15 @@ fn help_shows_phase_three_wrapper_usage() {
         .arg("--help")
         .assert()
         .success()
-        .stdout(contains("Wrap Codex in a PTY relay"))
+        .stdout(contains("wrapping Codex in a PTY"))
         .stdout(contains("PTY-backed interactive relay"))
-        .stdout(contains("resolves prompt rendering settings"))
+        .stdout(contains("renders conservative silence prompts"))
         .stdout(contains("--dry-run"))
         .stdout(contains("--version"))
         .stdout(contains("drunkcodex codex -m gpt-5"))
         .stdout(contains("drunkcodex -- codex --help"))
         .stdout(contains(
-            "Config path: config loading is inactive in Phase 3",
+            "Config path: persistent config loading is inactive in Phase 3",
         ));
 }
 
