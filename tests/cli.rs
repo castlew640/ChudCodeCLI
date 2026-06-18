@@ -4,7 +4,7 @@ use drunkcodex::prompt::PromptColor;
 use predicates::str::contains;
 
 #[test]
-fn help_shows_phase_two_wrapper_usage() {
+fn help_shows_phase_three_wrapper_usage() {
     Command::cargo_bin("drunkcodex")
         .unwrap()
         .arg("--help")
@@ -12,13 +12,13 @@ fn help_shows_phase_two_wrapper_usage() {
         .success()
         .stdout(contains("Wrap Codex in a PTY relay"))
         .stdout(contains("PTY-backed interactive relay"))
-        .stdout(contains("tracks output silence internally"))
+        .stdout(contains("resolves prompt rendering settings"))
         .stdout(contains("--dry-run"))
         .stdout(contains("--version"))
         .stdout(contains("drunkcodex codex -m gpt-5"))
         .stdout(contains("drunkcodex -- codex --help"))
         .stdout(contains(
-            "Config path: config loading is inactive in Phase 2",
+            "Config path: config loading is inactive in Phase 3",
         ));
 }
 
@@ -97,7 +97,7 @@ fn help_shows_prompt_flags_before_command_argument() {
     let off = help.find("--off").unwrap();
     let no_color = help.find("--no-color").unwrap();
     let max_prompts = help.find("--max-prompts <COUNT>").unwrap();
-    let command = help.find("<COMMAND>").unwrap();
+    let command = help.find("Arguments:").unwrap();
 
     assert!(off < command);
     assert!(no_color < command);
