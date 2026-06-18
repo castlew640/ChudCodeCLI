@@ -87,7 +87,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Prompt text is written only to DrunkCodex's parent terminal output, never into Codex stdin or the child PTY stream.
   5. User can run with `--off`, `--no-color`, or `NO_COLOR` and see prompts disabled or rendered without ANSI color as requested.
 
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 **Wave 1**
 
@@ -95,7 +95,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02-PLAN.md - PTY-only prompt rendering through serialized parent-terminal output.
+- [x] 03-02-PLAN.md - PTY-only prompt rendering through serialized parent-terminal output.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -141,7 +141,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 |-------|----------------|--------|-----------|
 | 1. Transparent Wrapper Core | 3/3 | Complete    | 2026-06-17 |
 | 2. PTY Relay and Silence State Machine | 3/3 | Verified; security pending | - |
-| 3. Conservative Prompt Rendering | 1/3 | In Progress|  |
+| 3. Conservative Prompt Rendering | 2/3 | In Progress|  |
 | 4. Config and Prompt Personalization | 0/TBD | Not started | - |
 | 5. Packaging, Trust, and Release Polish | 0/TBD | Not started | - |
 

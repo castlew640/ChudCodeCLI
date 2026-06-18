@@ -41,9 +41,9 @@ Requirements for the initial release. This is the polished v1 scope: reliable wr
 
 ### Prompts
 
-- [ ] **PROM-01**: User sees a short terminal prompt during qualifying silence, such as a "take a sip" style message.
-- [ ] **PROM-02**: DrunkCodex prompt text is never written into Codex stdin or into the child process PTY stream.
-- [ ] **PROM-03**: Prompt rendering does not corrupt resumed Codex output or leave visible stale prompt fragments.
+- [x] **PROM-01**: User sees a short terminal prompt during qualifying silence, such as a "take a sip" style message.
+- [x] **PROM-02**: DrunkCodex prompt text is never written into Codex stdin or into the child process PTY stream.
+- [x] **PROM-03**: Prompt rendering does not corrupt resumed Codex output or leave visible stale prompt fragments.
 - [x] **PROM-04**: Built-in prompt copy is funny, low-pressure, and usable immediately after install.
 - [ ] **PROM-05**: User can choose a built-in prompt pack for a session.
 - [ ] **PROM-06**: User can provide custom prompt text through config.
@@ -127,9 +127,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SIL-04 | Phase 2 | Verified |
 | SIL-05 | Phase 3 | Complete |
 | SIL-06 | Phase 3 | Complete |
-| PROM-01 | Phase 3 | Pending |
-| PROM-02 | Phase 3 | Pending |
-| PROM-03 | Phase 3 | Pending |
+| PROM-01 | Phase 3 | Complete |
+| PROM-02 | Phase 3 | Complete |
+| PROM-03 | Phase 3 | Complete |
 | PROM-04 | Phase 3 | Complete |
 | PROM-05 | Phase 4 | Pending |
 | PROM-06 | Phase 4 | Pending |
