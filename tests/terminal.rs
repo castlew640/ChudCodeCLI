@@ -1,0 +1,205 @@
+use std::ffi::OsString;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::{
+    Arc,
+    atomic::{AtomicUsize, Ordering},
+};
+
+use drunkcodex::cli::{LaunchSpec, WrapperMode};
+use drunkcodex::runner::RunStatus;
+use drunkcodex::signals::SignalState;
+use drunkcodex::terminal::{
+    ParentTerminalWriter, RelayOptions, TerminalHandles, TerminalMode, choose_terminal_mode,
+    pty_size_from_columns_rows, run_pty_relay,
+};
+use drunkcodex::prompt::{PromptColor, PromptEvent};
+use tempfile::TempDir;
+
+#[test]
+fn pty_mode_requires_all_standard_handles_to_be_terminals() {
+    let cases = [
+        (true, true, true, TerminalMode::Pty),
+        (false, true, true, TerminalMode::Fallback),
+        (true, false, true, TerminalMode::Fallback),
+        (true, true, false, TerminalMode::Fallback),
+        (false, false, true, TerminalMode::Fallback),
+        (false, true, false, TerminalMode::Fallback),
+        (true, false, false, TerminalMode::Fallback),
+        (false, false, false, TerminalMode::Fallback),
+    ];
+
+    for (stdin, stdout, stderr, expected) in cases {
+        assert_eq!(
+            choose_terminal_mode(TerminalHandles {
+                stdin,
+                stdout,
+                stderr,
+            }),
+            expected
+        );
+    }
+}
+
+#[test]
+fn pty_size_uses_columns_rows_and_zero_pixel_dimensions() {
+    let size = pty_size_from_columns_rows(120, 40);
+
+    assert_eq!(size.cols, 120);
+    assert_eq!(size.rows, 40);
+    assert_eq!(size.pixel_width, 0);
+    assert_eq!(size.pixel_height, 0);
+}
+
+#[test]
+fn parent_terminal_writer_writes_prompt_to_parent_output() {
+    let mut writer = ParentTerminalWriter::new(Vec::new());
+
+    writer
+        .write_prompt_line(
+            PromptEvent {
+                prompt: "Optional sip checkpoint.",
+                prompt_index: 0,
+                sequence_number: 1,
+                color: PromptColor::Plain,
+            },
+            PromptColor::Plain,
+        )
+        .unwrap();
+
+    let output = String::from_utf8(writer.into_inner()).unwrap();
+    assert!(output.contains("[drunkcodex] Optional sip checkpoint."));
+    assert!(output.ends_with('\n'));
+}
+
+#[test]
+fn parent_terminal_writer_keeps_child_output_readable_after_prompt() {
+    let mut writer = ParentTerminalWriter::new(Vec::new());
+
+    writer
+        .write_prompt_line(
+            PromptEvent {
+                prompt: "Optional sip checkpoint.",
+                prompt_index: 0,
+                sequence_number: 1,
+                color: PromptColor::Plain,
+            },
+            PromptColor::Plain,
+        )
+        .unwrap();
+    writer.write_child_output(b"child output resumed\n").unwrap();
+
+    let output = String::from_utf8(writer.into_inner()).unwrap();
+    assert!(output.contains("[drunkcodex] Optional sip checkpoint.\nchild output resumed\n"));
+}
+
+#[test]
+fn parent_terminal_writer_plain_prompt_contains_no_escape_bytes() {
+    let mut writer = ParentTerminalWriter::new(Vec::new());
+
+    writer
+        .write_prompt_line(
+            PromptEvent {
+                prompt: "Plain prompt.",
+                prompt_index: 0,
+                sequence_number: 1,
+                color: PromptColor::Plain,
+            },
+            PromptColor::Plain,
+        )
+        .unwrap();
+
+    let output = writer.into_inner();
+    assert!(!output.contains(&0x1b));
+}
+
+#[test]
+fn parent_terminal_writer_serializes_prompt_and_child_bytes_through_same_writer() {
+    let sink = CountingWriter::default();
+    let writes = Arc::clone(&sink.writes);
+    let mut writer = ParentTerminalWriter::new(sink);
+
+    writer
+        .write_prompt_line(
+            PromptEvent {
+                prompt: "Same sink.",
+                prompt_index: 0,
+                sequence_number: 1,
+                color: PromptColor::Plain,
+            },
+            PromptColor::Plain,
+        )
+        .unwrap();
+    writer.write_child_output(b"child\n").unwrap();
+
+    assert_eq!(writes.load(Ordering::SeqCst), 2);
+}
+
+#[derive(Default)]
+struct CountingWriter {
+    writes: Arc<AtomicUsize>,
+}
+
+impl std::io::Write for CountingWriter {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.writes.fetch_add(1, Ordering::SeqCst);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn pty_relay_copies_child_output_and_preserves_exit_code() {
+    let bin_dir = TempDir::new().unwrap();
+    write_pty_fake_codex(bin_dir.path(), 29);
+
+    let output_reads = Arc::new(AtomicUsize::new(0));
+    let output_reads_for_hook = Arc::clone(&output_reads);
+
+    let status = run_pty_relay(
+        &LaunchSpec {
+            program: bin_dir.path().join("codex").into_os_string(),
+            args: vec![OsString::from("hello")],
+            mode: WrapperMode::Transparent,
+        },
+        &SignalState::new(),
+        RelayOptions::for_test()
+            .with_initial_size(pty_size_from_columns_rows(80, 24))
+            .with_output_activity_hook(move |_| {
+                output_reads_for_hook.fetch_add(1, Ordering::SeqCst);
+            }),
+    )
+    .unwrap();
+
+    assert!(matches!(status, RunStatus::Child(_)));
+    assert_eq!(status.code(), 29);
+    assert!(output_reads.load(Ordering::SeqCst) > 0);
+}
+
+#[cfg(unix)]
+fn write_pty_fake_codex(dir: &Path, exit_code: i32) {
+    write_executable(
+        dir.join("codex"),
+        format!(
+            "\
+#!/bin/sh
+printf 'pty-output:%s\\n' \"$1\"
+exit {exit_code}
+"
+        ),
+    );
+}
+
+#[cfg(unix)]
+fn write_executable(path: PathBuf, contents: String) {
+    use std::os::unix::fs::PermissionsExt;
+
+    fs::write(&path, contents).unwrap();
+    let mut permissions = fs::metadata(&path).unwrap().permissions();
+    permissions.set_mode(0o755);
+    fs::set_permissions(path, permissions).unwrap();
+}
