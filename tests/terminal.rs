@@ -1,18 +1,20 @@
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
+    Mutex,
 };
+use std::time::{Duration, Instant};
 
 use drunkcodex::cli::{LaunchSpec, WrapperMode};
-use drunkcodex::prompt::{PromptColor, PromptEvent};
+use drunkcodex::prompt::{PromptColor, PromptConfig, PromptEvent, PromptSession};
 use drunkcodex::runner::RunStatus;
 use drunkcodex::signals::SignalState;
 use drunkcodex::terminal::{
     ParentTerminalWriter, RelayOptions, TerminalHandles, TerminalMode, choose_terminal_mode,
-    pty_size_from_columns_rows, run_pty_relay,
+    join_prompt_thread, pty_size_from_columns_rows, run_pty_relay, spawn_prompt_thread,
 };
 use tempfile::TempDir;
 
@@ -137,6 +139,74 @@ fn parent_terminal_writer_serializes_prompt_and_child_bytes_through_same_writer(
     assert_eq!(writes.load(Ordering::SeqCst), 2);
 }
 
+#[test]
+fn relay_options_accepts_enabled_prompt_config() {
+    let config = PromptConfig {
+        enabled: true,
+        interval: Duration::from_millis(1),
+        max_prompts: Some(1),
+        color: PromptColor::Plain,
+    };
+
+    let _options = RelayOptions::for_test().with_prompt_config(config);
+}
+
+#[test]
+fn prompt_thread_writes_prompt_events_through_parent_writer() {
+    let bytes = Arc::new(Mutex::new(Vec::new()));
+    let writer = Arc::new(Mutex::new(ParentTerminalWriter::new(SharedBufferWriter {
+        bytes: Arc::clone(&bytes),
+    })));
+    let session = PromptSession::maybe(
+        Some(PromptConfig {
+            enabled: true,
+            interval: Duration::ZERO,
+            max_prompts: Some(1),
+            color: PromptColor::Plain,
+        }),
+        Instant::now(),
+    );
+
+    let prompt_thread = spawn_prompt_thread(
+        session.handle(),
+        Arc::clone(&writer),
+        Duration::from_millis(1),
+    );
+    std::thread::sleep(Duration::from_millis(20));
+    session.stop();
+    join_prompt_thread(Some(prompt_thread), OsStr::new("codex")).unwrap();
+
+    let output = String::from_utf8(bytes.lock().unwrap().clone()).unwrap();
+    assert!(output.contains("[drunkcodex]"));
+}
+
+#[test]
+fn prompt_thread_stops_without_late_prompt_output() {
+    let bytes = Arc::new(Mutex::new(Vec::new()));
+    let writer = Arc::new(Mutex::new(ParentTerminalWriter::new(SharedBufferWriter {
+        bytes: Arc::clone(&bytes),
+    })));
+    let session = PromptSession::maybe(
+        Some(PromptConfig {
+            enabled: true,
+            interval: Duration::from_secs(60),
+            max_prompts: None,
+            color: PromptColor::Plain,
+        }),
+        Instant::now(),
+    );
+
+    let prompt_thread = spawn_prompt_thread(
+        session.handle(),
+        Arc::clone(&writer),
+        Duration::from_millis(1),
+    );
+    session.stop();
+    join_prompt_thread(Some(prompt_thread), OsStr::new("codex")).unwrap();
+
+    assert!(bytes.lock().unwrap().is_empty());
+}
+
 #[derive(Default)]
 struct CountingWriter {
     writes: Arc<AtomicUsize>,
@@ -145,6 +215,21 @@ struct CountingWriter {
 impl std::io::Write for CountingWriter {
     fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
         self.writes.fetch_add(1, Ordering::SeqCst);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+struct SharedBufferWriter {
+    bytes: Arc<Mutex<Vec<u8>>>,
+}
+
+impl std::io::Write for SharedBufferWriter {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.bytes.lock().unwrap().extend_from_slice(bytes);
         Ok(bytes.len())
     }
 
