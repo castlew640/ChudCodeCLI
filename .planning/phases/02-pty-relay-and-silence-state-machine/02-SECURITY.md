@@ -65,12 +65,28 @@ No standalone `## Threat Flags` sections were present in the Phase 02 summary fi
 | Closed | 12 |
 | Open | 0 |
 
+## Security Audit 2026-06-18 Reverification
+
+| Metric | Count |
+|--------|-------|
+| Threats found | 12 |
+| Closed | 12 |
+| Open | 0 |
+
+Evidence:
+
+- Plan-time threat register is present across `02-01-PLAN.md`, `02-02-PLAN.md`, and `02-03-PLAN.md`.
+- `rg -n "^## Threat Flags|Threat Flags" .planning/phases/02-pty-relay-and-silence-state-machine/*-SUMMARY.md` found no summary threat-flag sections.
+- Source review re-verified PTY route selection, raw-mode guard restoration, stdin/output separation, non-fatal resize handling, silence lifecycle stop behavior, internal-only quiet events, and documentation scope.
+- `cargo test` passed on 2026-06-18.
+
 ## Security Audit Trail
 
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-06-18 | 12 | 12 | 0 | Codex gsd-secure-phase |
 | 2026-06-18 | 12 | 12 | 0 | Codex gsd-secure-phase re-audit; `cargo test` passed |
+| 2026-06-18 | 12 | 12 | 0 | Codex gsd-secure-phase reverify; summary threat flags absent; `cargo test` passed |
 
 ## Sign-Off
 
