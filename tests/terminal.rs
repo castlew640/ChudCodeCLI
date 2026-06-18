@@ -7,13 +7,13 @@ use std::sync::{
 };
 
 use drunkcodex::cli::{LaunchSpec, WrapperMode};
+use drunkcodex::prompt::{PromptColor, PromptEvent};
 use drunkcodex::runner::RunStatus;
 use drunkcodex::signals::SignalState;
 use drunkcodex::terminal::{
     ParentTerminalWriter, RelayOptions, TerminalHandles, TerminalMode, choose_terminal_mode,
     pty_size_from_columns_rows, run_pty_relay,
 };
-use drunkcodex::prompt::{PromptColor, PromptEvent};
 use tempfile::TempDir;
 
 #[test]
@@ -87,7 +87,9 @@ fn parent_terminal_writer_keeps_child_output_readable_after_prompt() {
             PromptColor::Plain,
         )
         .unwrap();
-    writer.write_child_output(b"child output resumed\n").unwrap();
+    writer
+        .write_child_output(b"child output resumed\n")
+        .unwrap();
 
     let output = String::from_utf8(writer.into_inner()).unwrap();
     assert!(output.contains("[drunkcodex] Optional sip checkpoint.\nchild output resumed\n"));
