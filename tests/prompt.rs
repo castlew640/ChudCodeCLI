@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use drunkcodex::prompt::{
-    render_prompt_line, PromptCatalog, PromptColor, PromptConfig, PromptTracker, BUILT_IN_PROMPTS,
+    BUILT_IN_PROMPTS, PromptCatalog, PromptColor, PromptConfig, PromptTracker, render_prompt_line,
 };
 use drunkcodex::silence::SilenceConfig;
 
