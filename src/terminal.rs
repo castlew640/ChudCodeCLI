@@ -1,6 +1,9 @@
 use std::ffi::OsStr;
 use std::io::{self, IsTerminal, Read, Write};
-use std::sync::Arc;
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
+};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -8,7 +11,9 @@ use crossterm::terminal as crossterm_terminal;
 use portable_pty::{Child, CommandBuilder, MasterPty, PtySize};
 
 use crate::cli::LaunchSpec;
-use crate::prompt::{PromptColor, PromptEvent, render_prompt_line};
+use crate::prompt::{
+    PromptColor, PromptConfig, PromptEvent, PromptHandle, PromptSession, render_prompt_line,
+};
 use crate::runner::{ChildExitStatus, LaunchError, RunStatus, ensure_program_resolvable};
 use crate::signals::SignalState;
 use crate::silence::{SilenceConfig, SilenceHandle, SilenceSession};
@@ -17,6 +22,7 @@ const RELAY_POLL_INTERVAL: Duration = Duration::from_millis(25);
 const RELAY_TERMINATION_GRACE: Duration = Duration::from_secs(2);
 
 pub type OutputActivityHook = Arc<dyn Fn(Instant) + Send + Sync + 'static>;
+pub type SharedParentTerminalWriter<W> = Arc<Mutex<ParentTerminalWriter<W>>>;
 
 pub struct ParentTerminalWriter<W> {
     inner: W,
@@ -52,6 +58,66 @@ impl<W: Write> ParentTerminalWriter<W> {
     }
 }
 
+pub struct PromptThread {
+    stop_requested: Arc<AtomicBool>,
+    thread: thread::JoinHandle<io::Result<()>>,
+}
+
+pub fn spawn_prompt_thread<W>(
+    prompt_handle: PromptHandle,
+    output: SharedParentTerminalWriter<W>,
+    poll_interval: Duration,
+) -> PromptThread
+where
+    W: Write + Send + 'static,
+{
+    let stop_requested = Arc::new(AtomicBool::new(false));
+    let stop_requested_for_thread = Arc::clone(&stop_requested);
+
+    let thread = thread::spawn(move || {
+        while !stop_requested_for_thread.load(Ordering::SeqCst) {
+            if let Some(event) = prompt_handle.tick(Instant::now()) {
+                let mut output = output.lock().map_err(|_| {
+                    io::Error::new(io::ErrorKind::Other, "parent terminal writer lock poisoned")
+                })?;
+                output.write_prompt_line(event, event.color)?;
+            }
+
+            thread::sleep(poll_interval);
+        }
+
+        Ok(())
+    });
+
+    PromptThread {
+        stop_requested,
+        thread,
+    }
+}
+
+pub fn join_prompt_thread(
+    prompt_thread: Option<PromptThread>,
+    program: &OsStr,
+) -> Result<(), LaunchError> {
+    let Some(prompt_thread) = prompt_thread else {
+        return Ok(());
+    };
+
+    prompt_thread.stop_requested.store(true, Ordering::SeqCst);
+
+    match prompt_thread.thread.join() {
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(source)) => Err(LaunchError::Wait {
+            program: program.to_os_string(),
+            source: anyhow::Error::new(source).context("PTY prompt renderer failed"),
+        }),
+        Err(_) => Err(LaunchError::Wait {
+            program: program.to_os_string(),
+            source: anyhow::anyhow!("PTY prompt renderer thread panicked"),
+        }),
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TerminalHandles {
     pub stdin: bool,
@@ -73,6 +139,7 @@ pub struct RelayOptions {
     resize: bool,
     output_activity_hook: Option<OutputActivityHook>,
     silence_config: Option<SilenceConfig>,
+    prompt_config: Option<PromptConfig>,
 }
 
 impl RelayOptions {
@@ -84,6 +151,7 @@ impl RelayOptions {
             resize: true,
             output_activity_hook: None,
             silence_config: None,
+            prompt_config: None,
         }
     }
 
@@ -95,6 +163,7 @@ impl RelayOptions {
             resize: false,
             output_activity_hook: None,
             silence_config: None,
+            prompt_config: None,
         }
     }
 
@@ -113,6 +182,11 @@ impl RelayOptions {
 
     pub fn with_silence_config(mut self, config: SilenceConfig) -> Self {
         self.silence_config = Some(config);
+        self
+    }
+
+    pub fn with_prompt_config(mut self, config: PromptConfig) -> Self {
+        self.prompt_config = Some(config);
         self
     }
 }
@@ -178,7 +252,9 @@ pub fn run_pty_relay(
     options: RelayOptions,
 ) -> Result<RunStatus, LaunchError> {
     ensure_program_resolvable(&spec.program)?;
-    let silence_session = SilenceSession::maybe(options.silence_config, Instant::now());
+    let start = Instant::now();
+    let silence_session = SilenceSession::maybe(options.silence_config, start);
+    let prompt_session = PromptSession::maybe(options.prompt_config, start);
 
     let _raw_mode =
         RawModeGuard::acquire(options.enable_raw_mode).map_err(|source| LaunchError::Spawn {
@@ -229,11 +305,24 @@ pub fn run_pty_relay(
         })?;
     drop(slave);
 
+    let parent_output = Arc::new(Mutex::new(ParentTerminalWriter::new(io::stdout())));
     let output_thread = spawn_output_thread(
         reader,
         options.output_activity_hook.clone(),
         silence_session.handle(),
+        prompt_session.handle(),
+        Arc::clone(&parent_output),
     );
+    let prompt_thread = options
+        .prompt_config
+        .filter(|config| config.enabled)
+        .map(|_| {
+            spawn_prompt_thread(
+                prompt_session.handle(),
+                Arc::clone(&parent_output),
+                RELAY_POLL_INTERVAL,
+            )
+        });
 
     if let Some(writer) = writer {
         spawn_stdin_thread(writer);
@@ -247,6 +336,8 @@ pub fn run_pty_relay(
         signals,
         options.resize,
         output_thread,
+        prompt_thread,
+        prompt_session.handle(),
     )
 }
 
@@ -254,10 +345,10 @@ fn spawn_output_thread(
     mut reader: Box<dyn Read + Send>,
     output_activity_hook: Option<OutputActivityHook>,
     silence_handle: SilenceHandle,
+    prompt_handle: PromptHandle,
+    output: SharedParentTerminalWriter<io::Stdout>,
 ) -> thread::JoinHandle<io::Result<()>> {
     thread::spawn(move || {
-        let stdout = io::stdout().lock();
-        let mut output = ParentTerminalWriter::new(stdout);
         let mut buffer = [0_u8; 8192];
 
         loop {
@@ -266,9 +357,13 @@ fn spawn_output_thread(
                 Ok(bytes_read) => {
                     let now = Instant::now();
                     silence_handle.record_output_activity(now);
+                    prompt_handle.record_output_activity(now);
                     if let Some(hook) = &output_activity_hook {
                         hook(now);
                     }
+                    let mut output = output.lock().map_err(|_| {
+                        io::Error::new(io::ErrorKind::Other, "parent terminal writer lock poisoned")
+                    })?;
                     output.write_child_output(&buffer[..bytes_read])?;
                 }
                 Err(source) if source.kind() == io::ErrorKind::Interrupted => continue,
@@ -293,18 +388,26 @@ fn wait_for_pty_child(
     signals: &SignalState,
     resize: bool,
     output_thread: thread::JoinHandle<io::Result<()>>,
+    prompt_thread: Option<PromptThread>,
+    prompt_handle: PromptHandle,
 ) -> Result<RunStatus, LaunchError> {
+    let mut prompt_thread = prompt_thread;
+
     loop {
         if let Some(status) = child.try_wait().map_err(|source| LaunchError::Wait {
             program: program.to_os_string(),
             source: anyhow::Error::new(source).context("PTY child status poll failed"),
         })? {
+            prompt_handle.stop();
+            join_prompt_thread(prompt_thread.take(), program)?;
             join_output_thread(output_thread, program)?;
             return Ok(RunStatus::Child(ChildExitStatus::Pty(status)));
         }
 
         if signals.termination_requested() {
             let status = cleanup_pty_child_after_signal(child, program)?;
+            prompt_handle.stop();
+            join_prompt_thread(prompt_thread.take(), program)?;
             join_output_thread(output_thread, program)?;
             return Ok(status);
         }
