@@ -388,19 +388,17 @@ fn no_color_prompt_contains_no_ansi_escape() {
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| - | No claims are tagged `[ASSUMED]`. | All | No user confirmation needed for assumptions; planner still must respect the open Phase 2 security gate. [VERIFIED: .planning/STATE.md] |
+| - | No claims are tagged `[ASSUMED]`. | All | No user confirmation needed for assumptions. Phase 2 security was later verified with zero open threats. [VERIFIED: .planning/phases/02-pty-relay-and-silence-state-machine/02-SECURITY.md] |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **May Phase 3 implementation start before Phase 2 security review is complete?**
-   - What we know: STATE says Phase 2 UAT and `cargo test` passed, but security enforcement remains the next gate before Phase 3. [VERIFIED: .planning/STATE.md]
-   - What's unclear: The research task can proceed, but execution planning may need to block implementation until `$gsd-secure-phase 2` is done. [VERIFIED: .planning/config.json]
-   - Recommendation: Planner should add an explicit precondition/checkpoint before implementation work. [VERIFIED: .planning/STATE.md]
+   - RESOLVED: Phase 2 security review is complete. `.planning/phases/02-pty-relay-and-silence-state-machine/02-SECURITY.md` has `status: verified` and `threats_open: 0`. [VERIFIED: .planning/phases/02-pty-relay-and-silence-state-machine/02-SECURITY.md]
+   - Outcome: Phase 3 plans may proceed, while Plan 03-01 still includes a defensive checkpoint so execution notices any future mismatch between STATE and the security artifact. [VERIFIED: .planning/phases/03-conservative-prompt-rendering/03-01-PLAN.md]
 
 2. **Should prompts render in fallback mode at all?**
-   - What we know: Phase 2 fallback exists for redirected/non-interactive handles. [VERIFIED: src/terminal.rs, src/runner.rs]
-   - What's unclear: Phase 3 success criteria focus on user-visible terminal prompts but do not explicitly require prompts in redirected output. [VERIFIED: .planning/ROADMAP.md]
-   - Recommendation: Disable prompt rendering in fallback/non-TTY mode for Phase 3 and document that prompts are terminal-only. [VERIFIED: .planning/research/PITFALLS.md]
+   - RESOLVED: Prompt rendering is disabled in fallback/non-TTY mode for Phase 3. [VERIFIED: .planning/phases/03-conservative-prompt-rendering/03-02-PLAN.md]
+   - Outcome: Phase 3 terminal prompts are PTY-only; fallback mode preserves child output relay and silence tracking without emitting DrunkCodex prompt text into redirected/non-TTY output. [VERIFIED: .planning/phases/03-conservative-prompt-rendering/03-02-PLAN.md]
 
 ## Environment Availability
 
