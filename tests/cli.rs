@@ -1,3 +1,5 @@
+use std::fs;
+
 use assert_cmd::Command;
 use drunkcodex::cli::parse_cli_from;
 use drunkcodex::prompt::PromptColor;
@@ -105,6 +107,50 @@ fn help_shows_prompt_flags_before_command_argument() {
 }
 
 #[test]
+fn help_describes_active_phase_three_prompt_rendering() {
+    Command::cargo_bin("drunkcodex")
+        .unwrap()
+        .arg("--help")
+        .assert()
+        .success()
+        .stdout(contains("renders conservative silence prompts"))
+        .stdout(contains("interactive PTY mode"))
+        .stdout(contains("NO_COLOR"))
+        .stdout(contains("drunkcodex --off codex"))
+        .stdout(contains("drunkcodex --no-color codex"))
+        .stdout(contains("drunkcodex --max-prompts 2 codex"));
+}
+
+#[test]
+fn readme_documents_active_phase_three_prompt_contract() {
+    let readme = fs::read_to_string("README.md").unwrap();
+
+    assert_contains(&readme, "renders conservative silence prompts");
+    assert_contains(&readme, "`--off`");
+    assert_contains(&readme, "`--no-color`");
+    assert_contains(&readme, "`NO_COLOR=1`");
+    assert_contains(&readme, "`--max-prompts` is per quiet stretch");
+    assert_contains(&readme, "same quiet interval");
+    assert_contains(&readme, "output activity resets prompt state");
+    assert_contains(&readme, "deterministic built-in rotation");
+    assert_contains(&readme, "low-pressure drinking-game");
+    assert_contains(&readme, "fallback and non-TTY sessions do not render prompts");
+    assert_contains(&readme, "never sent to Codex stdin or the child PTY stream");
+}
+
+#[test]
+fn readme_keeps_phase_four_personalization_out_of_active_behavior() {
+    let readme = fs::read_to_string("README.md").unwrap();
+
+    assert_contains(
+        &readme,
+        "Persistent config files, prompt packs, custom prompt lists, prompt files, and effective-config inspection are Phase 4 behavior",
+    );
+    assert!(!readme.contains("custom prompt lists are active"));
+    assert!(!readme.contains("prompt files are active"));
+}
+
+#[test]
 fn off_disables_prompt_rendering_for_the_wrapper_run() {
     let parsed = parse_cli_from(["drunkcodex", "--off", "codex"]).unwrap();
 
@@ -195,4 +241,11 @@ fn dry_run_output<const N: usize>(args: [&str; N]) -> String {
 
     assert!(output.status.success());
     String::from_utf8(output.stdout).unwrap()
+}
+
+fn assert_contains(haystack: &str, needle: &str) {
+    assert!(
+        haystack.contains(needle),
+        "expected README to contain {needle:?}"
+    );
 }
