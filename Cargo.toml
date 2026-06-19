@@ -1,0 +1,23 @@
+[package]
+name = "drunkcodex"
+version = "0.1.0"
+edition = "2024"
+description = "A playful terminal wrapper for Codex quiet moments."
+license = "MIT"
+
+[[bin]]
+name = "drunkcodex"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.102"
+clap = { version = "4.6.1", features = ["derive"] }
+crossterm = "0.29.0"
+ctrlc = { version = "3.5.2", features = ["termination"] }
+portable-pty = "0.9.0"
+which = "8.0.2"
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+predicates = "3.1.4"
+tempfile = "3.27.0"

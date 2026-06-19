@@ -8,8 +8,7 @@ use clap::{CommandFactory, Parser, ValueHint, error::ErrorKind};
 
 use crate::prompt::{PromptColor, PromptConfig, resolve_prompt_color};
 
-const ABOUT: &str =
-    "DrunkCodex renders conservative silence prompts while wrapping Codex.";
+const ABOUT: &str = "DrunkCodex renders conservative silence prompts while wrapping Codex.";
 
 const LONG_ABOUT: &str = "\
 DrunkCodex renders conservative silence prompts while wrapping Codex in a PTY

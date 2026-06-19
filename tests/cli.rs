@@ -134,7 +134,10 @@ fn readme_documents_active_phase_three_prompt_contract() {
     assert_contains(&readme, "output activity resets prompt state");
     assert_contains(&readme, "deterministic built-in rotation");
     assert_contains(&readme, "low-pressure drinking-game");
-    assert_contains(&readme, "fallback and non-TTY sessions do not render prompts");
+    assert_contains(
+        &readme,
+        "fallback and non-TTY sessions do not render prompts",
+    );
     assert_contains(&readme, "never sent to Codex stdin or the child PTY stream");
 }
 
