@@ -128,7 +128,7 @@ impl PromptTracker {
 
         self.emitted_in_stretch += 1;
         self.prompt_index += 1;
-        self.next_prompt_at += self.config.interval;
+        self.next_prompt_at = now + self.config.interval;
 
         Some(event)
     }
@@ -214,8 +214,8 @@ impl Drop for PromptSession {
 
 pub fn render_prompt_line(prompt: &str, color: PromptColor) -> String {
     match color {
-        PromptColor::Styled => format!("\x1b[2m[drunkcodex]\x1b[0m \x1b[36m{prompt}\x1b[0m\n"),
-        PromptColor::Plain => format!("[drunkcodex] {prompt}\n"),
+        PromptColor::Styled => format!("\r\n\x1b[2m[drunkcodex]\x1b[0m \x1b[36m{prompt}\x1b[0m\r\n"),
+        PromptColor::Plain => format!("\r\n[drunkcodex] {prompt}\r\n"),
     }
 }
 

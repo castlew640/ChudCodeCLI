@@ -29,6 +29,29 @@ fn prompt_tracker_repeats_at_equal_intervals_during_continued_silence() {
 }
 
 #[test]
+fn delayed_prompt_tick_does_not_emit_catch_up_prompts() {
+    let start = Instant::now();
+    let interval = Duration::from_secs(30);
+    let mut tracker = PromptTracker::new(
+        PromptConfig {
+            interval,
+            ..PromptConfig::default()
+        },
+        start,
+    );
+
+    let delayed = start + Duration::from_secs(95);
+    let first = tracker.tick(delayed).unwrap();
+
+    assert_eq!(first.sequence_number, 1);
+    assert_eq!(tracker.tick(delayed), None);
+    assert_eq!(tracker.tick(delayed + Duration::from_secs(29)), None);
+
+    let second = tracker.tick(delayed + interval).unwrap();
+    assert_eq!(second.sequence_number, 2);
+}
+
+#[test]
 fn prompt_config_default_uses_silence_interval_and_no_cap() {
     let config = PromptConfig::default();
 
@@ -117,7 +140,18 @@ fn disabled_prompt_config_never_emits_prompt_events() {
 fn plain_prompt_rendering_uses_visible_prefix_and_no_escape_bytes() {
     let rendered = render_prompt_line("take a sip while Codex thinks", PromptColor::Plain);
 
+    assert!(rendered.starts_with("\r\n"));
     assert!(rendered.contains("[drunkcodex]"));
-    assert!(rendered.ends_with('\n'));
+    assert!(rendered.ends_with("\r\n"));
     assert!(!rendered.as_bytes().contains(&0x1b));
+}
+
+#[test]
+fn styled_prompt_rendering_uses_crlf_framing_for_raw_mode() {
+    let rendered = render_prompt_line("take a sip while Codex thinks", PromptColor::Styled);
+
+    assert!(rendered.starts_with("\r\n"));
+    assert!(rendered.contains("[drunkcodex]"));
+    assert!(rendered.ends_with("\r\n"));
+    assert!(rendered.as_bytes().contains(&0x1b));
 }

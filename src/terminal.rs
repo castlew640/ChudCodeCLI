@@ -26,15 +26,11 @@ pub type SharedParentTerminalWriter<W> = Arc<Mutex<ParentTerminalWriter<W>>>;
 
 pub struct ParentTerminalWriter<W> {
     inner: W,
-    prompt_visible: bool,
 }
 
 impl<W> ParentTerminalWriter<W> {
     pub fn new(inner: W) -> Self {
-        Self {
-            inner,
-            prompt_visible: false,
-        }
+        Self { inner }
     }
 
     pub fn into_inner(self) -> W {
@@ -44,7 +40,6 @@ impl<W> ParentTerminalWriter<W> {
 
 impl<W: Write> ParentTerminalWriter<W> {
     pub fn write_child_output(&mut self, bytes: &[u8]) -> io::Result<()> {
-        self.prompt_visible = false;
         self.inner.write_all(bytes)?;
         self.inner.flush()
     }
@@ -52,9 +47,7 @@ impl<W: Write> ParentTerminalWriter<W> {
     pub fn write_prompt_line(&mut self, event: PromptEvent, color: PromptColor) -> io::Result<()> {
         let line = render_prompt_line(event.prompt, color);
         self.inner.write_all(line.as_bytes())?;
-        self.inner.flush()?;
-        self.prompt_visible = true;
-        Ok(())
+        self.inner.flush()
     }
 }
 
