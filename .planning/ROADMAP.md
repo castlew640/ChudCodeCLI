@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Transparent Wrapper Core** - Users can install and invoke DrunkCodex with correct Codex argument forwarding, lifecycle errors, and exit behavior. UAT and security review passed. (completed 2026-06-17)
 - [ ] **Phase 2: PTY Relay and Silence State Machine** - Users can run interactive Codex through a terminal-compatible relay while DrunkCodex tracks output activity and quiet state.
-- [ ] **Phase 3: Conservative Prompt Rendering** - Users see bounded, non-corrupting silence prompts that stay separate from the Codex session.
+- [x] **Phase 3: Conservative Prompt Rendering** - Users see bounded, non-corrupting silence prompts that stay separate from the Codex session. (completed 2026-06-19)
 - [ ] **Phase 4: Config and Prompt Personalization** - Users can persist defaults, override behavior per run, inspect effective config, and customize prompts.
 - [ ] **Phase 5: Packaging, Trust, and Release Polish** - Users can install, understand, and trust the v1 release without credential or safety confusion.
 
@@ -87,7 +87,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Prompt text is written only to DrunkCodex's parent terminal output, never into Codex stdin or the child PTY stream.
   5. User can run with `--off`, `--no-color`, or `NO_COLOR` and see prompts disabled or rendered without ANSI color as requested.
 
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 **Wave 1**
 
@@ -99,7 +99,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 03-03-PLAN.md - Help/README updates, verification records, and manual PTY UAT.
+- [x] 03-03-PLAN.md - Help/README updates, verification records, and manual PTY UAT.
 
 ### Phase 4: Config and Prompt Personalization
 
@@ -141,7 +141,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 |-------|----------------|--------|-----------|
 | 1. Transparent Wrapper Core | 3/3 | Complete    | 2026-06-17 |
 | 2. PTY Relay and Silence State Machine | 3/3 | Verified; security pending | - |
-| 3. Conservative Prompt Rendering | 2/3 | In Progress|  |
+| 3. Conservative Prompt Rendering | 3/3 | Complete    | 2026-06-19 |
 | 4. Config and Prompt Personalization | 0/TBD | Not started | - |
 | 5. Packaging, Trust, and Release Polish | 0/TBD | Not started | - |
 

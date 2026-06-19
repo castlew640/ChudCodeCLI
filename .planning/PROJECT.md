@@ -17,12 +17,12 @@ When Codex goes quiet, DrunkCodex makes the wait feel playful without getting in
 - Provide an installable `drunkcodex` CLI. - Phase 1
 - Support `drunkcodex codex ...` as a wrapper that launches Codex with forwarded arguments. - Phase 1
 - Include README usage examples and a responsible consumption note. - Phase 1
+- Watch Codex stdout/stderr and detect silence after a configurable interval. - Phase 2
+- Print terminal overlay prompts during silence without corrupting Codex output. - Phase 3
+- Escalate or vary prompts over continued silence. - Phase 3
 
 ### Active
 
-- [ ] Watch Codex stdout/stderr and detect silence after a configurable interval.
-- [ ] Print terminal overlay prompts during silence without corrupting Codex output.
-- [ ] Escalate or vary prompts over continued silence.
 - [ ] Support funny built-in one-liners and user-configurable prompt lists.
 - [ ] Support config file defaults plus CLI flag overrides.
 
@@ -63,7 +63,9 @@ The experience should not require users to learn a separate workflow. The main p
 | Keep child command and args separate | Avoids shell-joining and preserves exact forwarded argv | Phase 1 implemented `LaunchSpec` and argv-based child spawning |
 | Keep signal handlers state-only | Prevents child mutation inside the signal handler and leaves cleanup to runner-owned code | Phase 1 implemented `SignalState` with bounded child cleanup |
 | Use PTY only for fully interactive terminal sessions | Prevents raw-mode or PTY behavior when output is redirected or running under CI | Phase 2 UAT and automated tests passed; security review pending |
-| Keep silence tracking internal before prompt rendering | Lets the state machine be tested without risking terminal corruption | Phase 2 UAT and automated tests passed; security review pending |
+| Keep silence tracking internal before prompt rendering | Lets the state machine be tested without risking terminal corruption | Phase 2 UAT and automated tests passed; Phase 3 prompt rendering now uses serialized parent-terminal output |
+| Render prompts only through DrunkCodex parent-terminal output | Prevents prompt text from entering Codex stdin or the child PTY stream | Phase 3 verification and security review passed |
+| Frame prompt lines with CRLF in PTY raw mode | Keeps prompts and resumed child output line-safe while raw mode is enabled | Phase 3 code review fix, tests, and PTY smoke passed |
 
 ## Evolution
 
@@ -83,4 +85,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-18 after Phase 2 verification; security review pending*
+*Last updated: 2026-06-19 after Phase 3 verification and security review*
