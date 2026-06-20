@@ -1,14 +1,17 @@
+use std::env;
+use std::ffi::OsString;
 use std::fs;
+use std::path::Path;
 
 use assert_cmd::Command;
+use clap::error::ErrorKind;
 use drunkcodex::cli::parse_cli_from;
-use drunkcodex::prompt::PromptColor;
-use predicates::str::contains;
+use predicates::{prelude::PredicateBooleanExt, str::contains};
+use tempfile::TempDir;
 
 #[test]
 fn help_shows_phase_three_wrapper_usage() {
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .arg("--help")
         .assert()
         .success()
@@ -16,18 +19,19 @@ fn help_shows_phase_three_wrapper_usage() {
         .stdout(contains("PTY-backed interactive relay"))
         .stdout(contains("renders conservative silence prompts"))
         .stdout(contains("--dry-run"))
+        .stdout(contains("--show-config"))
+        .stdout(contains("--quiet-after <DURATION>"))
+        .stdout(contains("--repeat-after <DURATION>"))
+        .stdout(contains("--color <auto|always|never>"))
         .stdout(contains("--version"))
         .stdout(contains("drunkcodex codex -m gpt-5"))
         .stdout(contains("drunkcodex -- codex --help"))
-        .stdout(contains(
-            "Config path: persistent config loading is inactive in Phase 3",
-        ));
+        .stdout(contains("drunkcodex --show-config"));
 }
 
 #[test]
 fn version_uses_cargo_package_metadata() {
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .arg("--version")
         .assert()
         .success()
@@ -39,8 +43,7 @@ fn version_uses_cargo_package_metadata() {
 
 #[test]
 fn dry_run_reports_normalized_command_args_cwd_and_mode() {
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .args(["--dry-run", "codex", "-m", "model"])
         .assert()
         .success()
@@ -64,8 +67,7 @@ fn delimiter_form_normalizes_like_direct_form() {
 
 #[test]
 fn dry_run_codex_without_forwarded_args_reports_none() {
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .args(["--dry-run", "codex"])
         .assert()
         .success()
@@ -75,8 +77,7 @@ fn dry_run_codex_without_forwarded_args_reports_none() {
 
 #[test]
 fn dry_run_reports_each_forwarded_arg_boundary() {
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .args(["--dry-run", "codex", "", "value with spaces"])
         .assert()
         .success()
@@ -87,8 +88,7 @@ fn dry_run_reports_each_forwarded_arg_boundary() {
 
 #[test]
 fn help_shows_prompt_flags_before_command_argument() {
-    let output = Command::cargo_bin("drunkcodex")
-        .unwrap()
+    let output = drunkcodex()
         .arg("--help")
         .output()
         .unwrap();
@@ -99,17 +99,20 @@ fn help_shows_prompt_flags_before_command_argument() {
     let off = help.find("--off").unwrap();
     let no_color = help.find("--no-color").unwrap();
     let max_prompts = help.find("--max-prompts <COUNT>").unwrap();
+    let show_config = help.find("--show-config").unwrap();
+    let quiet_after = help.find("--quiet-after <DURATION>").unwrap();
     let command = help.find("Arguments:").unwrap();
 
     assert!(off < command);
     assert!(no_color < command);
     assert!(max_prompts < command);
+    assert!(show_config < command);
+    assert!(quiet_after < command);
 }
 
 #[test]
 fn help_describes_active_phase_three_prompt_rendering() {
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .arg("--help")
         .assert()
         .success()
@@ -118,7 +121,9 @@ fn help_describes_active_phase_three_prompt_rendering() {
         .stdout(contains("NO_COLOR"))
         .stdout(contains("drunkcodex --off codex"))
         .stdout(contains("drunkcodex --no-color codex"))
-        .stdout(contains("drunkcodex --max-prompts 2 codex"));
+        .stdout(contains("drunkcodex --max-prompts 2 codex"))
+        .stdout(contains("drunkcodex --show-config"))
+        .stdout(contains("drunkcodex --quiet-after 5s codex"));
 }
 
 #[test]
@@ -157,10 +162,9 @@ fn readme_keeps_phase_four_personalization_out_of_active_behavior() {
 fn off_disables_prompt_rendering_for_the_wrapper_run() {
     let parsed = parse_cli_from(["drunkcodex", "--off", "codex"]).unwrap();
 
-    assert!(!parsed.prompt_config.enabled);
+    assert_eq!(parsed.cli_overrides.prompts_enabled, Some(false));
 
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .args(["--off", "--dry-run", "codex"])
         .assert()
         .success()
@@ -170,33 +174,30 @@ fn off_disables_prompt_rendering_for_the_wrapper_run() {
 #[test]
 fn no_color_flag_and_no_color_env_resolve_plain_prompt_color() {
     let parsed = parse_cli_from(["drunkcodex", "--no-color", "codex"]).unwrap();
-    assert_eq!(parsed.prompt_config.color, PromptColor::Plain);
+    assert_eq!(parsed.cli_overrides.color.as_deref(), Some("never"));
 
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .env("NO_COLOR", "1")
         .args(["--dry-run", "codex"])
         .assert()
         .success()
-        .stdout(contains("prompt color: plain"));
+        .stdout(contains("color: never"));
 
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .env("NO_COLOR", "")
         .args(["--dry-run", "codex"])
         .assert()
         .success()
-        .stdout(contains("prompt color: styled"));
+        .stdout(contains("color: auto"));
 }
 
 #[test]
 fn max_prompts_sets_positive_per_quiet_stretch_cap() {
     let parsed = parse_cli_from(["drunkcodex", "--max-prompts", "2", "codex"]).unwrap();
 
-    assert_eq!(parsed.prompt_config.max_prompts, Some(2));
+    assert_eq!(parsed.cli_overrides.max_prompts, Some(2));
 
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .args(["--max-prompts", "2", "--dry-run", "codex"])
         .assert()
         .success()
@@ -206,8 +207,7 @@ fn max_prompts_sets_positive_per_quiet_stretch_cap() {
 #[test]
 fn invalid_max_prompts_fail_before_launch() {
     for value in ["0", "-1", "not-a-number"] {
-        Command::cargo_bin("drunkcodex")
-            .unwrap()
+        drunkcodex()
             .args(["--max-prompts", value, "--dry-run", "codex"])
             .assert()
             .failure()
@@ -217,8 +217,7 @@ fn invalid_max_prompts_fail_before_launch() {
 
 #[test]
 fn prompt_flags_do_not_consume_child_flags_after_command() {
-    Command::cargo_bin("drunkcodex")
-        .unwrap()
+    drunkcodex()
         .args([
             "--max-prompts",
             "2",
@@ -235,15 +234,236 @@ fn prompt_flags_do_not_consume_child_flags_after_command() {
         ));
 }
 
+#[test]
+fn show_config_does_not_require_command() {
+    let parsed = parse_cli_from(["drunkcodex", "--show-config"]).unwrap();
+    assert!(parsed.show_config);
+    assert_eq!(parsed.launch, None);
+
+    drunkcodex()
+        .arg("--show-config")
+        .assert()
+        .success()
+        .stdout(contains("DrunkCodex effective config"))
+        .stdout(contains("launch: not executed (--show-config)"))
+        .stdout(contains("attempted command:").not());
+}
+
+#[test]
+fn show_config_prints_values_only() {
+    drunkcodex()
+        .arg("--show-config")
+        .assert()
+        .success()
+        .stdout(contains("config file:"))
+        .stdout(contains("prompt rendering: on"))
+        .stdout(contains("quiet after: 30s"))
+        .stdout(contains("repeat after: 30s"))
+        .stdout(contains("max prompts: unlimited per quiet stretch"))
+        .stdout(contains("prompt pack: classic"))
+        .stdout(contains("prompt mode: append"))
+        .stdout(contains("color: auto"))
+        .stdout(contains("source:").not())
+        .stdout(contains("source attribution").not());
+}
+
+#[test]
+fn quiet_after_cli_override_wins() {
+    let config_home = TempDir::new().unwrap();
+    write_config(
+        config_home.path(),
+        r#"
+[silence]
+quiet_after = "10s"
+
+[prompts]
+repeat_after = "20s"
+max_prompts = 2
+
+[terminal]
+color = "never"
+"#,
+    );
+
+    drunkcodex_with_config_home(config_home.path())
+        .env("DRUNKCODEX_QUIET_AFTER", "15s")
+        .env("DRUNKCODEX_REPEAT_AFTER", "25s")
+        .env("DRUNKCODEX_MAX_PROMPTS", "3")
+        .env("DRUNKCODEX_COLOR", "always")
+        .args([
+            "--show-config",
+            "--quiet-after",
+            "5s",
+            "--repeat-after",
+            "7s",
+            "--max-prompts",
+            "4",
+            "--color",
+            "auto",
+        ])
+        .assert()
+        .success()
+        .stdout(contains("quiet after: 5s"))
+        .stdout(contains("repeat after: 7s"))
+        .stdout(contains("max prompts: 4 per quiet stretch"))
+        .stdout(contains("color: auto"))
+        .stdout(contains("quiet after: 10s").not())
+        .stdout(contains("quiet after: 15s").not());
+}
+
+#[test]
+fn dry_run_includes_resolved_config_details() {
+    drunkcodex()
+        .args([
+            "--dry-run",
+            "--quiet-after",
+            "3s",
+            "--repeat-after",
+            "4s",
+            "--max-prompts",
+            "2",
+            "--color",
+            "never",
+            "codex",
+            "-m",
+            "model",
+        ])
+        .assert()
+        .success()
+        .stdout(contains("DrunkCodex dry run"))
+        .stdout(contains("attempted command: \"codex\""))
+        .stdout(contains("forwarded args:\narg0=\"-m\"\narg1=\"model\""))
+        .stdout(contains("config file:"))
+        .stdout(contains("quiet after: 3s"))
+        .stdout(contains("repeat after: 4s"))
+        .stdout(contains("max prompts: 2 per quiet stretch"))
+        .stdout(contains("color: never"))
+        .stdout(contains("launch: not executed (--dry-run)"));
+}
+
+#[test]
+fn invalid_config_exits_before_launch() {
+    let bin_dir = TempDir::new().unwrap();
+    let config_home = TempDir::new().unwrap();
+    let marker = config_home.path().join("launched");
+    write_marker_codex(bin_dir.path(), &marker);
+    write_config(
+        config_home.path(),
+        r#"
+[silence]
+quiet_after = "not-a-duration"
+"#,
+    );
+
+    drunkcodex_with_config_home(config_home.path())
+        .env("PATH", prepend_to_path(bin_dir.path()))
+        .arg("codex")
+        .assert()
+        .failure()
+        .stderr(contains("invalid silence.quiet_after"));
+
+    assert!(
+        !marker.exists(),
+        "invalid config must stop before launching fake codex"
+    );
+}
+
+#[test]
+fn dry_run_without_command_still_fails() {
+    let error = parse_cli_from(["drunkcodex", "--dry-run"]).unwrap_err();
+
+    assert_eq!(error.kind(), ErrorKind::MissingRequiredArgument);
+}
+
 fn dry_run_output<const N: usize>(args: [&str; N]) -> String {
-    let output = Command::cargo_bin("drunkcodex")
-        .unwrap()
-        .args(args)
-        .output()
-        .unwrap();
+    let output = drunkcodex().args(args).output().unwrap();
 
     assert!(output.status.success());
     String::from_utf8(output.stdout).unwrap()
+}
+
+fn drunkcodex() -> Command {
+    let config_home = TempDir::new().unwrap();
+    drunkcodex_with_config_home(config_home.path())
+}
+
+fn drunkcodex_with_config_home(config_home: &Path) -> Command {
+    let mut command = Command::cargo_bin("drunkcodex").unwrap();
+    isolate_config_env(&mut command, config_home);
+    command
+}
+
+fn isolate_config_env(command: &mut Command, config_home: &Path) {
+    command
+        .env("XDG_CONFIG_HOME", config_home)
+        .env_remove("DRUNKCODEX_QUIET_AFTER")
+        .env_remove("DRUNKCODEX_REPEAT_AFTER")
+        .env_remove("DRUNKCODEX_MAX_PROMPTS")
+        .env_remove("DRUNKCODEX_PROMPTS_ENABLED")
+        .env_remove("DRUNKCODEX_PROMPT_PACK")
+        .env_remove("DRUNKCODEX_PROMPT_MODE")
+        .env_remove("DRUNKCODEX_COLOR")
+        .env_remove("NO_COLOR");
+}
+
+fn write_config(config_home: &Path, contents: &str) {
+    let path = config_path(config_home);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, contents).unwrap();
+}
+
+#[cfg(target_os = "linux")]
+fn config_path(config_home: &Path) -> std::path::PathBuf {
+    config_home.join("drunkcodex").join("drunkcodex.toml")
+}
+
+#[cfg(target_os = "macos")]
+fn config_path(config_home: &Path) -> std::path::PathBuf {
+    config_home
+        .join("com.CastleWr.DrunkCodex")
+        .join("drunkcodex.toml")
+}
+
+#[cfg(windows)]
+fn config_path(config_home: &Path) -> std::path::PathBuf {
+    config_home
+        .join("CastleWr")
+        .join("DrunkCodex")
+        .join("config")
+        .join("drunkcodex.toml")
+}
+
+fn prepend_to_path(path: &Path) -> OsString {
+    let old_path = env::var_os("PATH").unwrap_or_default();
+    env::join_paths(std::iter::once(path.to_path_buf()).chain(env::split_paths(&old_path))).unwrap()
+}
+
+#[cfg(unix)]
+fn write_marker_codex(dir: &Path, marker: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let path = dir.join("codex");
+    fs::write(
+        &path,
+        format!(
+            "\
+#!/bin/sh
+printf launched > {}
+",
+            marker.display()
+        ),
+    )
+    .unwrap();
+
+    let mut permissions = fs::metadata(&path).unwrap().permissions();
+    permissions.set_mode(0o755);
+    fs::set_permissions(path, permissions).unwrap();
+}
+
+#[cfg(windows)]
+fn write_marker_codex(dir: &Path, marker: &Path) {
+    let path = dir.join("codex.cmd");
+    fs::write(path, format!("@echo off\r\necho launched>{}\r\n", marker.display())).unwrap();
 }
 
 fn assert_contains(haystack: &str, needle: &str) {
