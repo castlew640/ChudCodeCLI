@@ -86,7 +86,7 @@ None.
 
 ### Blockers/Concerns
 
-- Rust toolchain unavailable during 04-01 execution; run Cargo in a toolchain-enabled environment to regenerate Cargo.lock and execute resolver verification.
+- Host C build toolchain unavailable during 04-01 verification; Cargo resolved Cargo.lock, but `cargo build`/tests need a linker such as Ubuntu `build-essential`.
 
 ## Deferred Items
 
