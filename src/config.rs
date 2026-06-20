@@ -291,43 +291,69 @@ pub fn parse_duration_value(value: DurationValue) -> Result<Duration> {
 }
 
 pub fn collect_unknown_key_warnings(contents: &str) -> Result<Vec<String>> {
-    let value = contents
-        .parse::<toml::Value>()
+    toml::from_str::<toml::Table>(contents)
         .context("failed to parse TOML while checking unknown keys")?;
-    let Some(table) = value.as_table() else {
-        return Ok(Vec::new());
-    };
-
     let mut warnings = Vec::new();
+    let mut current_table: Option<&str> = None;
 
-    for (key, value) in table {
-        if !ALLOWED_TOP_LEVEL_KEYS.contains(&key.as_str()) {
-            if value.is_table() {
-                warnings.push(format!("warning: unknown config table {key}"));
-            } else {
-                warnings.push(format!("warning: unknown config key {key}"));
+    for line in contents.lines() {
+        let Some(line) = line.split('#').next() else {
+            continue;
+        };
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+
+        if line.starts_with('[') && line.ends_with(']') {
+            let table_name = line.trim_matches(['[', ']']).trim();
+            current_table = Some(table_name);
+
+            if !ALLOWED_TOP_LEVEL_KEYS.contains(&table_name) {
+                warnings.push(format!("warning: unknown config table {table_name}"));
             }
             continue;
         }
 
-        let Some(nested) = value.as_table() else {
+        let Some((key, _)) = line.split_once('=') else {
             continue;
         };
-        let allowed = match key.as_str() {
-            "silence" => ALLOWED_SILENCE_KEYS,
-            "prompts" => ALLOWED_PROMPTS_KEYS,
-            "terminal" => ALLOWED_TERMINAL_KEYS,
-            _ => &[],
-        };
+        let key = key.trim();
 
-        for nested_key in nested.keys() {
-            if !allowed.contains(&nested_key.as_str()) {
-                warnings.push(format!("warning: unknown config key {key}.{nested_key}"));
+        match current_table {
+            None => {
+                if !ALLOWED_TOP_LEVEL_KEYS.contains(&key) {
+                    warnings.push(format!("warning: unknown config key {key}"));
+                }
             }
+            Some("silence") => {
+                push_unknown_nested_key_warning(&mut warnings, "silence", key, ALLOWED_SILENCE_KEYS)
+            }
+            Some("prompts") => {
+                push_unknown_nested_key_warning(&mut warnings, "prompts", key, ALLOWED_PROMPTS_KEYS)
+            }
+            Some("terminal") => push_unknown_nested_key_warning(
+                &mut warnings,
+                "terminal",
+                key,
+                ALLOWED_TERMINAL_KEYS,
+            ),
+            Some(_) => {}
         }
     }
 
     Ok(warnings)
+}
+
+fn push_unknown_nested_key_warning(
+    warnings: &mut Vec<String>,
+    table: &str,
+    key: &str,
+    allowed: &[&str],
+) {
+    if !allowed.contains(&key) {
+        warnings.push(format!("warning: unknown config key {table}.{key}"));
+    }
 }
 
 fn apply_file_config(builder: &mut ResolvedBuilder, config: FileConfig) -> Result<()> {
@@ -509,9 +535,7 @@ fn validate_prompt_pack(key: &str, value: String) -> Result<String> {
         return Ok(value);
     }
 
-    bail!(
-        "invalid {key}: unknown prompt pack '{value}' (expected classic, hydration, or focus)"
-    );
+    bail!("invalid {key}: unknown prompt pack '{value}' (expected classic, hydration, or focus)");
 }
 
 fn parse_prompt_mode(key: &str, value: &str) -> Result<PromptMergeMode> {

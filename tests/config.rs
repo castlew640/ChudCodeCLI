@@ -2,9 +2,10 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use drunkcodex::config::{
+    CliOverrides, ColorMode, ConfigPaths, DurationValue, EnvOverrides, FileConfig,
+    FilePromptsConfig, FileSilenceConfig, FileTerminalConfig, PromptMergeMode,
     collect_unknown_key_warnings, default_config_path, parse_duration_value,
-    resolve_config_from_parts, CliOverrides, ColorMode, ConfigPaths, DurationValue, EnvOverrides,
-    FileConfig, FilePromptsConfig, FileSilenceConfig, FileTerminalConfig, PromptMergeMode,
+    resolve_config_from_parts,
 };
 use tempfile::TempDir;
 
@@ -12,9 +13,13 @@ use tempfile::TempDir;
 fn project_dirs_config_path() {
     let path = default_config_path().expect("project config path should resolve");
 
-    assert_eq!(path.file_name().and_then(|name| name.to_str()), Some("drunkcodex.toml"));
+    assert_eq!(
+        path.file_name().and_then(|name| name.to_str()),
+        Some("drunkcodex.toml")
+    );
     assert!(
-        path.parent().is_some_and(|parent| parent != PathBuf::from("").as_path()),
+        path.parent()
+            .is_some_and(|parent| parent != PathBuf::from("").as_path()),
         "config path should include a platform config directory"
     );
 }
@@ -83,8 +88,14 @@ fn precedence_order_is_stable() {
 
     let resolved = resolve_config_from_parts(paths, Some(file_config), env, cli).unwrap();
 
-    assert_eq!(resolved.runtime.silence.quiet_after, Duration::from_secs(30));
-    assert_eq!(resolved.runtime.prompts.repeat_after, Duration::from_secs(45));
+    assert_eq!(
+        resolved.runtime.silence.quiet_after,
+        Duration::from_secs(30)
+    );
+    assert_eq!(
+        resolved.runtime.prompts.repeat_after,
+        Duration::from_secs(45)
+    );
     assert_eq!(resolved.runtime.prompts.max_prompts, Some(4));
     assert_eq!(resolved.runtime.prompts.pack.as_str(), "classic");
     assert_eq!(resolved.runtime.prompts.mode, PromptMergeMode::Replace);

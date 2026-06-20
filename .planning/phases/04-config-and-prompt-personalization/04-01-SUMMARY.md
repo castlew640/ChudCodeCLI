@@ -22,6 +22,7 @@ key-decisions:
   - "Task 2 human approval allowed adding serde, toml, and directories as expected established crates; this is package-legitimacy approval only, not a malware-free guarantee."
   - "Config resolution is isolated in src/config.rs and merges defaults, file, env, then CLI overrides before launch-facing code consumes settings."
   - "Prompt catalog construction remains deferred; this plan stores validated prompt pack, mode, and custom scalar values for later plans."
+  - "Post-wave verification used a local Zig 0.16.0 linker shim under /tmp because the host lacks cc/build-essential and sudo is password-gated."
 patterns-established:
   - "FileConfig uses optional grouped TOML tables for silence, prompts, and terminal settings."
   - "Unknown config keys are collected as concise warning strings while valid known keys continue through typed deserialization."
@@ -78,30 +79,35 @@ status: complete
 
 ### Execution Adjustments
 
-**1. Host C toolchain unavailable during dependency and verification steps**
+**1. Host linker unavailable; post-wave verification used local Zig**
 - **Found during:** Task 2 and Task 3
-- **Issue:** The initial environment did not have `cargo`, `rustc`, or `rustfmt`. Rustup was installed during post-wave verification and Cargo resolved dependencies, but compilation still failed because no host C linker or C runtime development files are installed.
-- **Handling:** Human approval was recorded before dependency changes. `Cargo.toml` was updated with the approved dependencies and `Cargo.lock` was regenerated through Cargo once rustup was available.
-- **Verification impact:** Automated Cargo build/test is blocked by `linker cc not found` and missing host C runtime libraries.
-- **Follow-up:** Install a host build toolchain such as Ubuntu `build-essential`, then run `cargo build` and the resolver tests.
+- **Issue:** The initial environment did not have `cargo`, `rustc`, `rustfmt`, or a host C linker. Rustup was installed during post-wave verification, but normal Cargo linking failed with `linker cc not found`.
+- **Handling:** Cargo resolved dependencies and regenerated `Cargo.lock`. A checksum-verified Zig 0.16.0 tarball was installed under `/tmp`, with `CC` and `CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER` pointed at a local `zig cc` shim and Zig cache dirs redirected to `/tmp`.
+- **Verification impact:** Automated build, formatting, and tests now pass in this session.
+- **Follow-up:** For a durable local setup, install a host build toolchain such as Ubuntu `build-essential`, or keep using an equivalent linker shim when running Cargo.
 
-**Total deviations:** 1 execution adjustment.
-**Impact on plan:** Resolver source and manifest changes are present; automated verification is not green until Cargo is available.
+**2. Unknown-key warning scan needed source-order preservation**
+- **Found during:** Post-wave `cargo test --test config -- --nocapture`
+- **Issue:** The first resolver implementation parsed unknown keys through `toml::Value`, which rejected whole-document input in the new `toml` line; switching to `toml::Table` fixed parsing but produced sorted warning output rather than source-order output.
+- **Handling:** `collect_unknown_key_warnings` now validates the full TOML document with `toml::Table` and scans source lines to preserve file-order warnings.
+- **Verification impact:** The config resolver tests now pass.
+
+**Total deviations:** 2 execution adjustments.
+**Impact on plan:** Resolver source, manifest changes, and automated verification are complete.
 
 ## Issues Encountered
 
-- `cargo test --test config -- --nocapture` could not run: `cargo: command not found`.
-- `cargo test --test config --test prompt --test cli -- --nocapture` could not run: `cargo: command not found`.
-- `cargo search serde` could not run: `cargo: command not found`.
-- `cargo build` could not complete after dependency resolution because the host linker `cc` is missing.
-- A rust-lld fallback check also failed because host C runtime libraries such as `libc` are unavailable.
+- Normal host linking failed before the local Zig workaround because `cc` and system C runtime development files are unavailable.
+- `cargo search serde` could not run before rustup install; package metadata was checked through docs.rs/crates.io pages and human approval instead.
+- `unknown_config_keys_warn_and_continue` initially failed; fixed in the post-wave gate.
 
 ## Verification
 
-- **Blocked:** `cargo build` after dependency resolution: `linker cc not found`.
-- **Blocked:** `cargo test --test config -- --nocapture` until a host C toolchain is available.
-- **Blocked:** `cargo test --test config --test prompt --test cli -- --nocapture` until a host C toolchain is available.
-- **Blocked:** `cargo search serde` before rustup install; package metadata was instead checked through docs.rs/crates.io pages and human approval.
+- **Passed:** `cargo fmt --check`
+- **Passed:** `cargo build`
+- **Passed:** `cargo test --test config -- --nocapture`
+- **Passed:** `cargo test --test config --test prompt --test cli -- --nocapture`
+- **Passed:** `cargo test`
 - **Passed:** `test -f src/config.rs`
 - **Passed:** `test -f tests/config.rs`
 - **Passed:** Cargo resolved `serde`, `toml`, and `directories` into `Cargo.lock`.
@@ -118,11 +124,11 @@ None. The new config file, environment, CLI, and dependency trust surfaces were 
 
 ## User Setup Required
 
-None for external services. A host C build toolchain is required to compile Rust build scripts and run automated verification on this machine.
+None for external services. This session used Rustup plus a local Zig linker under `/tmp`; a durable machine setup should install a host C build toolchain or provide an equivalent linker.
 
 ## Next Phase Readiness
 
-Plan 04-02 can consume `ResolvedConfig` and `CliOverrides` for effective-config inspection and scalar one-run overrides. Before relying on green automation, install a host C build toolchain and execute the plan verification commands.
+Plan 04-02 can consume `ResolvedConfig` and `CliOverrides` for effective-config inspection and scalar one-run overrides. Post-wave build and test gates are green in this session.
 
 ## Self-Check: PASSED
 
@@ -132,7 +138,7 @@ Plan 04-02 can consume `ResolvedConfig` and `CliOverrides` for effective-config 
 - Commit `7ec004e` exists for the dependency approval checkpoint.
 - Commit `6f038fa` exists for the resolver implementation.
 - No tracked files were deleted by Task 3.
-- Automated Cargo verification remains blocked by missing host C linker/runtime files; this is documented above and not marked green.
+- Automated Cargo verification passed using the local Zig linker environment.
 
 ---
 *Phase: 04-config-and-prompt-personalization*

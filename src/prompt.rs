@@ -214,7 +214,9 @@ impl Drop for PromptSession {
 
 pub fn render_prompt_line(prompt: &str, color: PromptColor) -> String {
     match color {
-        PromptColor::Styled => format!("\r\n\x1b[2m[drunkcodex]\x1b[0m \x1b[36m{prompt}\x1b[0m\r\n"),
+        PromptColor::Styled => {
+            format!("\r\n\x1b[2m[drunkcodex]\x1b[0m \x1b[36m{prompt}\x1b[0m\r\n")
+        }
         PromptColor::Plain => format!("\r\n[drunkcodex] {prompt}\r\n"),
     }
 }

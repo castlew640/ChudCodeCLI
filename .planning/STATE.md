@@ -86,7 +86,7 @@ None.
 
 ### Blockers/Concerns
 
-- Host C build toolchain unavailable during 04-01 verification; Cargo resolved Cargo.lock, but `cargo build`/tests need a linker such as Ubuntu `build-essential`.
+- Phase 04 Plan 01 post-wave build/test gates passed using Rustup plus a local Zig linker shim under `/tmp`; durable local verification still benefits from installing Ubuntu `build-essential` or an equivalent linker.
 
 ## Deferred Items
 
