@@ -1,0 +1,88 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-06-20T16:33:53.226Z",
+  "phase": "04",
+  "phase_name": "config-and-prompt-personalization",
+  "phase_dir": ".planning/phases/04-config-and-prompt-personalization",
+  "plan": "04-02",
+  "task": 2,
+  "total_tasks": 3,
+  "status": "paused",
+  "completed_tasks": [
+    {
+      "id": "04-01",
+      "name": "Supply-chain-gated config resolver foundation",
+      "status": "done",
+      "commit": "1f9cbb2",
+      "notes": "Plan 04-01 complete and post-wave build/test gates passed using Rustup plus local Zig linker."
+    },
+    {
+      "id": "04-02-task-1",
+      "name": "Add CLI inspection and scalar override tests",
+      "status": "done",
+      "commit": "5412f2c"
+    },
+    {
+      "id": "04-02-task-2",
+      "name": "Parse raw CLI overrides and allow show-config without command",
+      "status": "in_progress",
+      "progress": "Interrupted executor left uncommitted edits in src/cli.rs. No 04-02 summary exists."
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "id": "04-02-task-2",
+      "name": "Parse raw CLI overrides and allow show-config without command",
+      "status": "in_progress",
+      "next": "Inspect and reconcile git diff for src/cli.rs before continuing."
+    },
+    {
+      "id": "04-02-task-3",
+      "name": "Resolve config before launch and render inspection output",
+      "status": "not_started"
+    },
+    {
+      "id": "04-03",
+      "name": "Prompt pack and custom prompt personalization",
+      "status": "not_started"
+    },
+    {
+      "id": "04-04",
+      "name": "Runtime integration, docs, UAT, and verification closeout",
+      "status": "not_started"
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Wave 2 executor was shut down while running on the main worktree, after committing RED tests and leaving src/cli.rs modified.",
+      "type": "technical",
+      "workaround": "Before spawning any new executor, inspect git status and git diff, decide whether to keep or revise the partial src/cli.rs changes, and commit or cleanly supersede them."
+    }
+  ],
+  "async_jobs": [],
+  "human_actions_pending": [],
+  "decisions": [
+    {
+      "decision": "Approved serde, toml, and directories as expected established crates.",
+      "rationale": "Docs.rs/crates.io metadata matched the planned crates; this was package-legitimacy approval, not a malware-free guarantee.",
+      "phase": "04"
+    },
+    {
+      "decision": "Use local Zig 0.16.0 linker shim for verification in this session.",
+      "rationale": "Ubuntu build-essential could not be installed because sudo requires a password; Zig tarball checksum matched the official index and allowed cargo build/test to pass.",
+      "phase": "04"
+    },
+    {
+      "decision": "Preserve config warning order by validating TOML then scanning source lines.",
+      "rationale": "toml::Table iteration did not preserve file order, but user-facing warnings are expected in source order.",
+      "phase": "04"
+    }
+  ],
+  "uncommitted_files": [
+    "src/cli.rs",
+    ".planning/phases/04-config-and-prompt-personalization/04-CONTEXT.md",
+    ".planning/phases/04-config-and-prompt-personalization/04-DISCUSSION-LOG.md"
+  ],
+  "next_action": "Run git status and git diff -- src/cli.rs, then continue Plan 04-02 Task 2 from the existing partial CLI parser changes rather than starting from scratch.",
+  "context_notes": "Phase 04 Wave 1 is complete and verified. Wave 2 started, but the user paused work while the 04-02 executor was active. The executor was shut down; it had committed RED tests (5412f2c) and left partial src/cli.rs edits uncommitted. Use Cargo with ZIG_GLOBAL_CACHE_DIR=/tmp/zig-cache/global ZIG_LOCAL_CACHE_DIR=/tmp/zig-cache/local CC=/tmp/zig-download/cc CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=/tmp/zig-download/cc /home/castlewr/.cargo/bin/cargo ..."
+}
