@@ -115,11 +115,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. User can inspect the resolved effective configuration without launching Codex.
   5. User can select a built-in prompt pack, configure custom prompt text, or provide custom prompts through a CLI flag or prompts file for one run.
 
-**Plans:** 4 plans
+**Plans:** 1/4 plans executed
 
 **Wave 1**
 
-- [ ] 04-01-PLAN.md - Supply-chain-gated config resolver foundation.
+- [x] 04-01-PLAN.md - Supply-chain-gated config resolver foundation.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -158,7 +158,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 1. Transparent Wrapper Core | 3/3 | Complete    | 2026-06-17 |
 | 2. PTY Relay and Silence State Machine | 3/3 | Verified; security pending | - |
 | 3. Conservative Prompt Rendering | 3/3 | Complete    | 2026-06-19 |
-| 4. Config and Prompt Personalization | 0/4 | Not started | - |
+| 4. Config and Prompt Personalization | 1/4 | In Progress|  |
 | 5. Packaging, Trust, and Release Polish | 0/TBD | Not started | - |
 
 ## Coverage

@@ -34,7 +34,7 @@ Requirements for the initial release. This is the polished v1 scope: reliable wr
 
 - [ ] **SIL-01**: DrunkCodex detects silence based on observable Codex output activity.
 - [ ] **SIL-02**: Output on either stdout-like or stderr-like child streams resets the silence timer.
-- [ ] **SIL-03**: User can configure the first silence interval through config and override it for one run with a CLI flag.
+- [x] **SIL-03**: User can configure the first silence interval through config and override it for one run with a CLI flag.
 - [ ] **SIL-04**: Silence timers stop when Codex exits or launch fails, so prompts do not appear after the child process is closed.
 - [x] **SIL-05**: DrunkCodex can repeat prompts during continued silence using a controlled cadence.
 - [x] **SIL-06**: User can set a max prompt count for a session to prevent endless prompt spam.
@@ -53,11 +53,11 @@ Requirements for the initial release. This is the polished v1 scope: reliable wr
 
 ### Config
 
-- [ ] **CONF-01**: DrunkCodex loads defaults from a documented user config file path.
-- [ ] **CONF-02**: DrunkCodex applies a documented precedence order where CLI flags override config file values.
-- [ ] **CONF-03**: DrunkCodex validates config values before launching Codex and exits with actionable errors for invalid config.
+- [x] **CONF-01**: DrunkCodex loads defaults from a documented user config file path.
+- [x] **CONF-02**: DrunkCodex applies a documented precedence order where CLI flags override config file values.
+- [x] **CONF-03**: DrunkCodex validates config values before launching Codex and exits with actionable errors for invalid config.
 - [ ] **CONF-04**: User can inspect the resolved effective configuration without launching Codex.
-- [ ] **CONF-05**: User can configure prompt interval, repeat behavior, max prompts, color mode, prompt pack, and custom prompt list.
+- [x] **CONF-05**: User can configure prompt interval, repeat behavior, max prompts, color mode, prompt pack, and custom prompt list.
 
 ### Packaging
 
@@ -123,7 +123,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TERM-04 | Phase 3 | Complete |
 | SIL-01 | Phase 2 | Verified |
 | SIL-02 | Phase 2 | Verified |
-| SIL-03 | Phase 4 | Pending |
+| SIL-03 | Phase 4 | Complete |
 | SIL-04 | Phase 2 | Verified |
 | SIL-05 | Phase 3 | Complete |
 | SIL-06 | Phase 3 | Complete |
@@ -136,11 +136,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PROM-07 | Phase 4 | Pending |
 | PROM-08 | Phase 3 | Complete |
 | PROM-09 | Phase 3 | Complete |
-| CONF-01 | Phase 4 | Pending |
-| CONF-02 | Phase 4 | Pending |
-| CONF-03 | Phase 4 | Pending |
+| CONF-01 | Phase 4 | Complete |
+| CONF-02 | Phase 4 | Complete |
+| CONF-03 | Phase 4 | Complete |
 | CONF-04 | Phase 4 | Pending |
-| CONF-05 | Phase 4 | Pending |
+| CONF-05 | Phase 4 | Complete |
 | PKG-01 | Phase 5 | Pending |
 | PKG-02 | Phase 5 | Pending |
 | PKG-03 | Phase 5 | Pending |
