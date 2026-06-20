@@ -499,22 +499,19 @@ fn try_main() -> anyhow::Result<i32> {
 | A2 | A minimal duration grammar of integer seconds plus `ms`/`s`/`m` suffixes is sufficient for v1 users. [ASSUMED] | Code Examples | If users expect richer formats like `1.5s` or `1h30m`, the parser will need discussion before implementation. |
 | A3 | Environment variables should cover scalar controls only, while custom prompt lists remain config/CLI/file based. [ASSUMED] | Open Questions | If the user wants prompt lists in env vars, the config model and docs need a decision. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Exact public flag names**
    - What we know: `--show-config`, repeatable inline prompts, and a prompt-file flag are required or implied. [VERIFIED: .planning/phases/04-config-and-prompt-personalization/04-CONTEXT.md]
-   - What's unclear: Whether final names should be `--quiet-after`, `--repeat-after`, `--prompt-pack`, `--prompt-mode`, `--prompt`, and `--prompts-file`. [ASSUMED]
-   - Recommendation: Use those names because they map directly to config keys and keep help readable. [ASSUMED]
+   - RESOLVED: Plans use `--show-config`, `--quiet-after <DURATION>`, `--repeat-after <DURATION>`, `--color <auto|always|never>`, `--prompt-pack <classic|hydration|focus>`, `--prompt-mode <append|replace>`, repeatable `--prompt <TEXT>`, and `--prompts-file <PATH>`, plus existing `--dry-run`, `--off`, `--no-color`, and `--max-prompts <COUNT>`. These names map directly to the grouped config keys and keep help readable. [VERIFIED: .planning/phases/04-config-and-prompt-personalization/04-01-PLAN.md] [VERIFIED: .planning/phases/04-config-and-prompt-personalization/04-02-PLAN.md] [VERIFIED: .planning/phases/04-config-and-prompt-personalization/04-03-PLAN.md]
 
 2. **Environment variable breadth**
    - What we know: Env vars sit between config file and CLI flags in precedence. [VERIFIED: .planning/phases/04-config-and-prompt-personalization/04-CONTEXT.md]
-   - What's unclear: Whether every config field needs an env var. [ASSUMED]
-   - Recommendation: Support scalar env vars only: `DRUNKCODEX_QUIET_AFTER`, `DRUNKCODEX_REPEAT_AFTER`, `DRUNKCODEX_MAX_PROMPTS`, `DRUNKCODEX_COLOR`, `DRUNKCODEX_PROMPT_PACK`, `DRUNKCODEX_PROMPT_MODE`, and existing `NO_COLOR`. [ASSUMED]
+   - RESOLVED: Plans support scalar env vars only: `DRUNKCODEX_QUIET_AFTER`, `DRUNKCODEX_REPEAT_AFTER`, `DRUNKCODEX_MAX_PROMPTS`, `DRUNKCODEX_PROMPTS_ENABLED`, `DRUNKCODEX_PROMPT_PACK`, `DRUNKCODEX_PROMPT_MODE`, `DRUNKCODEX_COLOR`, and existing `NO_COLOR`. Custom prompt lists remain config/CLI/file inputs, not environment variables. [VERIFIED: .planning/phases/04-config-and-prompt-personalization/04-01-PLAN.md]
 
 3. **Prompt validation severity**
    - What we know: Invalid scalar config values fail before launch, while unreadable prompt files warn and fall back. [VERIFIED: .planning/phases/04-config-and-prompt-personalization/04-CONTEXT.md]
-   - What's unclear: Whether control characters in config-provided prompt strings should fail or warn/drop. [ASSUMED]
-   - Recommendation: Fail for invalid config prompt strings, warn/drop invalid prompt-file lines, and fail for invalid inline CLI prompt strings. [ASSUMED]
+   - RESOLVED: Plans fail before launch for invalid config prompt strings and invalid inline CLI prompt strings, warn/drop invalid prompt-file lines, warn/fall back for missing or unreadable prompt files, and warn/use the default pack if the final catalog is empty. [VERIFIED: .planning/phases/04-config-and-prompt-personalization/04-03-PLAN.md]
 
 ## Environment Availability
 
