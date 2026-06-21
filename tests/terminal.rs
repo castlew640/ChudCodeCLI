@@ -59,7 +59,7 @@ fn parent_terminal_writer_writes_prompt_to_parent_output() {
     writer
         .write_prompt_line(
             PromptEvent {
-                prompt: "Optional sip checkpoint.",
+                prompt: "Optional sip checkpoint.".to_owned(),
                 prompt_index: 0,
                 sequence_number: 1,
                 color: PromptColor::Plain,
@@ -81,7 +81,7 @@ fn parent_terminal_writer_keeps_child_output_readable_after_prompt() {
     writer
         .write_prompt_line(
             PromptEvent {
-                prompt: "Optional sip checkpoint.",
+                prompt: "Optional sip checkpoint.".to_owned(),
                 prompt_index: 0,
                 sequence_number: 1,
                 color: PromptColor::Plain,
@@ -104,7 +104,7 @@ fn parent_terminal_writer_plain_prompt_contains_no_escape_bytes() {
     writer
         .write_prompt_line(
             PromptEvent {
-                prompt: "Plain prompt.",
+                prompt: "Plain prompt.".to_owned(),
                 prompt_index: 0,
                 sequence_number: 1,
                 color: PromptColor::Plain,
@@ -126,7 +126,7 @@ fn parent_terminal_writer_serializes_prompt_and_child_bytes_through_same_writer(
     writer
         .write_prompt_line(
             PromptEvent {
-                prompt: "Same sink.",
+                prompt: "Same sink.".to_owned(),
                 prompt_index: 0,
                 sequence_number: 1,
                 color: PromptColor::Plain,
@@ -146,6 +146,7 @@ fn relay_options_accepts_enabled_prompt_config() {
         interval: Duration::from_millis(1),
         max_prompts: Some(1),
         color: PromptColor::Plain,
+        ..PromptConfig::default()
     };
 
     let _options = RelayOptions::for_test().with_prompt_config(config);
@@ -163,6 +164,7 @@ fn prompt_thread_writes_prompt_events_through_parent_writer() {
             interval: Duration::ZERO,
             max_prompts: Some(1),
             color: PromptColor::Plain,
+            ..PromptConfig::default()
         }),
         Instant::now(),
     );
@@ -192,6 +194,7 @@ fn prompt_thread_stops_without_late_prompt_output() {
             interval: Duration::from_secs(60),
             max_prompts: None,
             color: PromptColor::Plain,
+            ..PromptConfig::default()
         }),
         Instant::now(),
     );
