@@ -1,10 +1,11 @@
 ---
 phase: 04
 slug: config-and-prompt-personalization
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: verified
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-06-20
+updated: 2026-06-21
 ---
 
 # Phase 04 - Validation Strategy
@@ -17,20 +18,21 @@ created: 2026-06-20
 
 | Property | Value |
 |----------|-------|
-| **Framework** | Rust Cargo tests using existing `assert_cmd`, `predicates`, and `tempfile` integration patterns |
+| **Framework** | Rust Cargo tests using `assert_cmd`, `predicates`, `tempfile`, and allocated PTY/fallback integration patterns |
 | **Config file** | none; tests live under `tests/` |
 | **Quick run command** | `cargo test --test config --test prompt --test cli -- --nocapture` |
+| **Runtime boundary command** | `cargo test --test runner --test terminal -- --nocapture` |
 | **Full suite command** | `cargo test` |
-| **Estimated runtime** | Unknown in this environment; `cargo` and `rustc` are unavailable here |
+| **Estimated runtime** | about 2 seconds in the verified environment |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `cargo test --test config --test prompt --test cli -- --nocapture` when the Rust toolchain is available.
-- **After every plan wave:** Run `cargo test`.
-- **Before `$gsd-verify-work`:** Full suite must be green, plus manual PTY smoke must pass.
-- **Max feedback latency:** Keep quick checks under 60 seconds when possible; if unavailable, record toolchain blocker in the SUMMARY.md self-check.
+- **After every task commit:** Run the focused command for the touched surface.
+- **After every plan wave:** Run `cargo build` and `cargo test`.
+- **Before `$gsd-verify-work`:** Full suite must be green, plus Phase 04 PTY/fallback UAT must pass.
+- **Max feedback latency:** The full suite stayed under 5 seconds in the verified environment.
 
 ---
 
@@ -38,12 +40,15 @@ created: 2026-06-20
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 04-W0-01 | TBD | 1 | CONF-01, CONF-02, CONF-03, CONF-05 | T-04-config-parse | Config resolution validates before launch and does not spawn Codex on invalid scalar values | unit/integration | `cargo test --test config -- --nocapture` | no W0 | pending |
-| 04-W0-02 | TBD | 1 | PROM-05, PROM-06, PROM-07 | T-04-prompt-injection | Custom prompt text cannot inject terminal control bytes into rendered prompt lines | unit | `cargo test --test prompt -- --nocapture` | existing file, new tests needed | pending |
-| 04-W0-03 | TBD | 1 | SIL-03, CONF-04 | T-04-launch-order | `--show-config` and invalid config exits happen before signal handler and child launch | integration | `cargo test --test cli -- --nocapture` | existing file, new tests needed | pending |
-| 04-W1-01 | TBD | 1 | CONF-01, CONF-02 | T-04-config-path | Platform config path and precedence are deterministic and testable | unit | `cargo test --test config project_dirs_config_path precedence_order_is_stable -- --nocapture` | no W0 | pending |
-| 04-W2-01 | TBD | 2 | PROM-05, PROM-06, PROM-07, CONF-05 | T-04-prompt-catalog | Built-in and custom prompt catalogs preserve deterministic rotation and fallback behavior | unit | `cargo test --test prompt prompt_pack_selection -- --nocapture` | existing file, new tests needed | pending |
-| 04-W3-01 | TBD | 3 | SIL-03, TERM-03, PROM-02, PROM-03 | T-04-pty-boundary | Resolved config reaches PTY prompt renderer only; fallback/non-TTY remains prompt-free | integration/manual | `cargo test --test terminal --test runner -- --nocapture` | existing files, new tests may be needed | pending |
+| 04-01-01 | 04-01 | 1 | CONF-01, CONF-02, CONF-03, CONF-05 | T-04-01-SC, T-04-01-T, T-04-01-D | Approved config crates; typed resolver validates scalar values before launch. | integration | `cargo test --test config -- --nocapture` | yes | green |
+| 04-01-02 | 04-01 | 1 | CONF-01, CONF-02 | T-04-01-R | Unknown config keys warn and valid settings continue. | integration | `cargo test --test config unknown_config_keys_warn_and_continue -- --nocapture` | yes | green |
+| 04-02-01 | 04-02 | 2 | SIL-03, CONF-02, CONF-03, CONF-04, CONF-05 | T-04-02-D, T-04-02-T | CLI overrides remain raw resolver input; invalid config exits before fake launch. | integration | `cargo test --test cli -- --nocapture` | yes | green |
+| 04-02-02 | 04-02 | 2 | CONF-04 | T-04-02-R, T-04-02-I | `--show-config` is values-only and does not launch Codex. | integration | `cargo test --test cli show_config_prints_values_only -- --nocapture` | yes | green |
+| 04-03-01 | 04-03 | 3 | PROM-05, PROM-06, PROM-07, CONF-05 | T-04-03-T, T-04-03-D | Built-in and custom prompt catalogs preserve deterministic rotation and fallback behavior. | unit/integration | `cargo test --test prompt --test config -- --nocapture` | yes | green |
+| 04-03-02 | 04-03 | 3 | CONF-03, PROM-07 | T-04-03-S, T-04-03-I | Unsafe config/CLI prompt text fails before launch; unsafe prompt-file lines are skipped with warnings. | integration | `cargo test --test config unsafe_config_and_cli_prompt_text_fail_before_launch unsafe_prompt_file_lines_are_skipped_with_warning -- --nocapture` | yes | green |
+| 04-04-01 | 04-04 | 4 | SIL-03, PROM-05, PROM-06, PROM-07, CONF-05 | T-04-04-D, T-04-04-T | Resolved quiet interval and prompt catalog affect the PTY prompt path. | integration | `cargo test --test runner resolved_quiet_after_controls_first_pty_prompt_interval -- --nocapture` | yes | green |
+| 04-04-02 | 04-04 | 4 | PROM-02, PROM-03, TERM-03 | T-04-04-S, T-04-04-T | Fallback/non-TTY remains prompt-free; PTY prompt text writes through `ParentTerminalWriter`. | integration | `cargo test --test runner --test terminal -- --nocapture` | yes | green |
+| 04-04-03 | 04-04 | 4 | CONF-01, CONF-02, CONF-03, CONF-04, CONF-05 | T-04-04-R | README and verification records describe active behavior and requirement coverage. | integration/docs | `cargo test --test cli -- --nocapture` | yes | green |
 
 *Status: pending, green, red, flaky.*
 
@@ -51,30 +56,44 @@ created: 2026-06-20
 
 ## Wave 0 Requirements
 
-- [ ] `tests/config.rs` - add focused coverage for config path discovery, TOML parse, duration parsing, unknown-key warnings, scalar validation, and precedence.
-- [ ] `tests/cli.rs` - add coverage for `--show-config`, command-optional show-config behavior, dry-run resolved config detail, invalid config pre-launch exit, prompt CLI overrides, and README/help claims.
-- [ ] `tests/prompt.rs` - extend coverage for named packs, owned custom catalogs, append/replace mode, empty catalog fallback, prompt-file line handling, and control-character rejection or skipping.
-- [ ] Rust toolchain availability - executor must verify `cargo` and `rustc` exist before dependency install and test execution.
+Existing test infrastructure covered the phase after execution:
+
+- [x] `tests/config.rs` - config path discovery, TOML parse, duration parsing, unknown-key warnings, scalar validation, precedence, custom prompts, prompt files, and warning fallback.
+- [x] `tests/cli.rs` - `--show-config`, command-optional show-config behavior, dry-run resolved config detail, invalid config pre-launch exit, prompt CLI overrides, child flag forwarding, README/help claims.
+- [x] `tests/prompt.rs` - named packs, owned custom catalogs, append/replace behavior, empty catalog fallback, control-character validation, deterministic rotation, first/repeat timing.
+- [x] `tests/runner.rs` and `tests/terminal.rs` - PTY runtime config handoff, fallback prompt-free behavior, parent-terminal-only prompt writing.
+- [x] Rust toolchain availability - `cargo build`, focused test commands, and full `cargo test` passed.
 
 ---
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Test Instructions |
-|----------|-------------|------------|-------------------|
-| PTY prompt rendering with resolved config | PROM-02, PROM-03, TERM-03 | Terminal display corruption and parent-terminal-only output are not fully proven by unit tests | Run a short interactive wrapped command in a real TTY with a low quiet interval and custom prompt pack; confirm prompt bytes do not enter child stdin/PTY and resumed output is readable |
-| Missing Rust toolchain in current environment | CONF-03 | This environment cannot run Cargo checks | Executor must run the automated commands in an environment with `cargo` and `rustc`, or record the blocker before verification |
-| New crate legitimacy | CONF-01, CONF-03 | Research marked `serde`, `toml`, and `directories` as `SUS` only because registry metadata was unavailable | Before adding dependencies, human verifies crates are the expected crates.io packages and versions, then proceeds with dependency installation |
+| Behavior | Requirement | Why Manual | Test Instructions | Status |
+|----------|-------------|------------|-------------------|--------|
+| PTY prompt readability with resolved config | PROM-02, PROM-03, TERM-03, SIL-03 | Terminal display readability benefits from real PTY smoke in addition to tests | See `04-UAT.md` UAT-01 through UAT-04 | passed |
+| Redirected fallback prompt-free behavior | TERM-03, PROM-02 | Redirected/non-TTY behavior is easiest to verify by observing redirected output | See `04-UAT.md` UAT-05 | passed |
+| Package legitimacy checkpoint | CONF-01, CONF-03 | Human package approval was required before adding `serde`, `toml`, and `directories` | Recorded in `04-01-SUMMARY.md` | passed |
 
 ---
 
+## Validation Audit 2026-06-21
+
+| Metric | Count |
+|--------|-------|
+| Requirements audited | 9 |
+| Automated coverage | 9 |
+| Manual-only supplemental checks | 3 |
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
+
 ## Validation Sign-Off
 
-- [ ] All tasks have automated verification or Wave 0 dependencies.
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verification.
-- [ ] Wave 0 covers all missing test references.
-- [ ] No watch-mode flags in verification commands.
-- [ ] Feedback latency is acceptable for the local Rust toolchain.
-- [ ] `nyquist_compliant: true` set in frontmatter after execution verifies this strategy.
+- [x] All tasks have automated verification or documented manual supplemental checks.
+- [x] Sampling continuity: no 3 consecutive tasks without automated verification.
+- [x] Wave 0 covers all missing test references.
+- [x] No watch-mode flags in verification commands.
+- [x] Feedback latency is acceptable for the local Rust toolchain.
+- [x] `nyquist_compliant: true` set in frontmatter after execution verifies this strategy.
 
-**Approval:** pending
+**Approval:** verified 2026-06-21

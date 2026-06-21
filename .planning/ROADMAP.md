@@ -158,7 +158,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 1. Transparent Wrapper Core | 3/3 | Complete    | 2026-06-17 |
 | 2. PTY Relay and Silence State Machine | 3/3 | Verified; security pending | - |
 | 3. Conservative Prompt Rendering | 3/3 | Complete    | 2026-06-19 |
-| 4. Config and Prompt Personalization | 4/4 | Complete   | 2026-06-21 |
+| 4. Config and Prompt Personalization | 4/4 | Complete    | 2026-06-21 |
 | 5. Packaging, Trust, and Release Polish | 0/TBD | Not started | - |
 
 ## Coverage
