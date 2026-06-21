@@ -17,7 +17,7 @@ tech-stack:
   patterns: [owned prompt catalog, local-only prompt packs, config warning fallback, pre-launch prompt validation]
 key-files:
   created: [.planning/phases/04-config-and-prompt-personalization/04-03-SUMMARY.md]
-  modified: [src/prompt.rs, src/config.rs, src/cli.rs, src/terminal.rs, tests/prompt.rs, tests/config.rs, tests/cli.rs]
+  modified: [src/prompt.rs, src/config.rs, src/cli.rs, src/terminal.rs, tests/prompt.rs, tests/config.rs, tests/cli.rs, tests/terminal.rs]
 key-decisions:
   - "Prompt packs remain local built-ins; no remote pack loading, marketplace behavior, or randomization was added."
   - "Config and inline CLI prompt text containing control characters fails before launch; unsafe prompt-file lines are skipped with warnings."
@@ -41,7 +41,7 @@ status: complete
 - **Started:** 2026-06-21T14:38:52Z
 - **Completed:** 2026-06-21T14:47:00Z
 - **Tasks:** 3/3
-- **Files modified:** 7
+- **Files modified:** 8
 
 ## Accomplishments
 
@@ -67,6 +67,7 @@ status: complete
 - `tests/prompt.rs` - Covers local pack selection, owned catalog rotation, and control-character validation.
 - `tests/config.rs` - Covers append/replace custom prompts, prompt-file lines, warnings, fallback, and unsafe prompt handling.
 - `tests/cli.rs` - Covers prompt flags, no-launch prompt counts, invalid prompt args before launch, and child flag forwarding.
+- `tests/terminal.rs` - Updates direct prompt event/config construction for owned prompt values.
 
 ## Decisions Made
 
@@ -86,10 +87,18 @@ status: complete
 - **Verification:** `cargo test --test prompt -- --nocapture` and `cargo test --test config -- --nocapture` passed.
 - **Committed in:** `1f666de`
 
+**2. [Post-wave integration] Updated terminal tests for owned prompt values**
+- **Found during:** Wave 3 post-merge `cargo test`
+- **Issue:** `tests/terminal.rs` directly constructed `PromptEvent` and `PromptConfig` with the pre-owned-prompt shape, so the narrower plan test set passed but the full suite failed.
+- **Fix:** Updated terminal tests to use owned prompt strings and default catalog-backed prompt config.
+- **Files modified:** `tests/terminal.rs`
+- **Verification:** `cargo fmt --check`, `cargo test --test terminal -- --nocapture`, and full `cargo test` passed.
+- **Committed in:** `7465322`
+
 ---
 
-**Total deviations:** 1 auto-fixed (Rule 3 blocking).
-**Impact on plan:** Required for the owned catalog refactor to compile and preserve the existing terminal writer boundary. No scope expansion beyond planned prompt personalization.
+**Total deviations:** 2 fixes (1 Rule 3 blocking, 1 post-wave integration fix).
+**Impact on plan:** Required for the owned catalog refactor to compile across the full suite and preserve the existing terminal writer boundary. No scope expansion beyond planned prompt personalization.
 
 ## Issues Encountered
 
@@ -102,6 +111,8 @@ None. The RED test command failed for the expected missing APIs before implement
 - **Passed:** `cargo test --test config -- --nocapture`
 - **Passed:** `cargo test --test cli -- --nocapture`
 - **Passed:** `cargo test --test config --test prompt --test cli -- --nocapture`
+- **Passed:** `cargo build`
+- **Passed:** `cargo test`
 
 ## Known Stubs
 
@@ -120,6 +131,7 @@ Plan 04-04 can update runtime/docs/UAT around the now-active prompt personalizat
 - Found `.planning/phases/04-config-and-prompt-personalization/04-03-SUMMARY.md` on disk.
 - Found `src/prompt.rs`, `src/config.rs`, and `src/cli.rs` on disk.
 - Found task commits `2886642`, `1f666de`, and `bc523b8` in git history.
+- Found post-wave full-suite fix commit `7465322` in git history.
 - Stub scan found no TODO, FIXME, placeholder, coming soon, or hardcoded empty UI placeholder patterns in touched source/test files.
 
 ---
