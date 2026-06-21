@@ -4,7 +4,7 @@ use std::fmt;
 use std::path::PathBuf;
 
 use anyhow::{Context, Result};
-use clap::{CommandFactory, Parser, ValueHint, error::ErrorKind};
+use clap::{ArgAction, CommandFactory, Parser, ValueHint, error::ErrorKind};
 
 use crate::config::{
     CliOverrides, ColorMode, ResolvedConfig, ResolvedRuntimeConfig, render_color_mode,
@@ -37,8 +37,9 @@ disabled with --no-color or NO_COLOR, and --max-prompts caps prompts per quiet
 stretch.
 
 Persistent config loading, environment overrides, scalar CLI overrides, and
-effective-config inspection are resolved before launch. Prompt packs, custom
-prompt files, and release packaging are not active yet.";
+effective-config inspection are resolved before launch. Local prompt packs,
+custom config prompts, inline --prompt values, and --prompts-file lines all feed
+the same deterministic prompt catalog.";
 
 const AFTER_HELP: &str = "\
 Examples:
@@ -48,6 +49,9 @@ Examples:
   drunkcodex --dry-run codex -m gpt-5
   drunkcodex --show-config
   drunkcodex --quiet-after 5s codex
+  drunkcodex --prompt-pack hydration codex
+  drunkcodex --prompt \"Stretch break.\" --show-config
+  drunkcodex --prompts-file ./prompts.txt --dry-run codex
   drunkcodex --off codex
   drunkcodex --no-color codex
   drunkcodex --max-prompts 2 codex
@@ -105,6 +109,27 @@ pub struct Cli {
         value_parser = ["auto", "always", "never"]
     )]
     pub color: Option<String>,
+
+    /// Select the built-in prompt pack for this run.
+    #[arg(long, value_name = "classic|hydration|focus")]
+    pub prompt_pack: Option<String>,
+
+    /// Append custom prompts to the selected pack or replace it.
+    #[arg(long, value_name = "append|replace")]
+    pub prompt_mode: Option<String>,
+
+    /// Add one custom prompt for this run; can be repeated.
+    #[arg(
+        long,
+        value_name = "TEXT",
+        action = ArgAction::Append,
+        allow_hyphen_values = true
+    )]
+    pub prompt: Vec<String>,
+
+    /// Read one custom prompt per non-empty line for this run.
+    #[arg(long, value_name = "PATH", value_hint = ValueHint::FilePath)]
+    pub prompts_file: Option<PathBuf>,
 
     /// Command to launch, followed by arguments to forward unchanged.
     #[arg(
@@ -175,10 +200,10 @@ fn parsed_from_cli(cli: Cli) -> Result<ParsedCli, clap::Error> {
         repeat_after: cli.repeat_after,
         max_prompts: cli.max_prompts,
         prompts_enabled: cli.off.then_some(false),
-        prompt_pack: None,
-        prompt_mode: None,
-        custom_prompts: Vec::new(),
-        prompts_file: None,
+        prompt_pack: cli.prompt_pack,
+        prompt_mode: cli.prompt_mode,
+        custom_prompts: cli.prompt,
+        prompts_file: cli.prompts_file,
         color: cli.no_color.then(|| "never".to_owned()).or(cli.color),
     };
 
