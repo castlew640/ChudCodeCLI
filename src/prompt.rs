@@ -93,7 +93,8 @@ pub enum PromptColor {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PromptConfig {
     pub enabled: bool,
-    pub interval: Duration,
+    pub first_after: Duration,
+    pub repeat_after: Duration,
     pub max_prompts: Option<usize>,
     pub color: PromptColor,
     pub catalog: PromptCatalog,
@@ -103,7 +104,8 @@ impl Default for PromptConfig {
     fn default() -> Self {
         Self {
             enabled: true,
-            interval: SilenceConfig::default().quiet_after,
+            first_after: SilenceConfig::default().quiet_after,
+            repeat_after: SilenceConfig::default().quiet_after,
             max_prompts: None,
             color: PromptColor::Styled,
             catalog: PromptCatalog::default(),
@@ -186,10 +188,10 @@ pub struct PromptTracker {
 
 impl PromptTracker {
     pub fn new(config: PromptConfig, start: Instant) -> Self {
-        let interval = config.interval;
+        let first_after = config.first_after;
         Self {
             config,
-            next_prompt_at: start + interval,
+            next_prompt_at: start + first_after,
             emitted_in_stretch: 0,
             prompt_index: 0,
             active: true,
@@ -201,7 +203,7 @@ impl PromptTracker {
             return;
         }
 
-        self.next_prompt_at = now + self.config.interval;
+        self.next_prompt_at = now + self.config.first_after;
         self.emitted_in_stretch = 0;
         self.prompt_index = 0;
     }
@@ -236,7 +238,7 @@ impl PromptTracker {
 
         self.emitted_in_stretch += 1;
         self.prompt_index += 1;
-        self.next_prompt_at = now + self.config.interval;
+        self.next_prompt_at = now + self.config.repeat_after;
 
         Some(event)
     }

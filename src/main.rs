@@ -45,6 +45,7 @@ fn try_main() -> Result<i32> {
     let prompt_config = prompt_config_from_resolved(&config.runtime);
     let signals =
         install_signal_handler().context("failed to install DrunkCodex signal handler")?;
-    let status = run_child_with_signal_cleanup(launch, &signals, prompt_config)?;
+    let status =
+        run_child_with_signal_cleanup(launch, &signals, config.runtime.silence, prompt_config)?;
     Ok(status.code())
 }

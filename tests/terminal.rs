@@ -143,7 +143,8 @@ fn parent_terminal_writer_serializes_prompt_and_child_bytes_through_same_writer(
 fn relay_options_accepts_enabled_prompt_config() {
     let config = PromptConfig {
         enabled: true,
-        interval: Duration::from_millis(1),
+        first_after: Duration::from_millis(1),
+        repeat_after: Duration::from_millis(1),
         max_prompts: Some(1),
         color: PromptColor::Plain,
         ..PromptConfig::default()
@@ -161,7 +162,8 @@ fn prompt_thread_writes_prompt_events_through_parent_writer() {
     let session = PromptSession::maybe(
         Some(PromptConfig {
             enabled: true,
-            interval: Duration::ZERO,
+            first_after: Duration::ZERO,
+            repeat_after: Duration::from_secs(60),
             max_prompts: Some(1),
             color: PromptColor::Plain,
             ..PromptConfig::default()
@@ -223,7 +225,8 @@ fn prompt_thread_stops_without_late_prompt_output() {
     let session = PromptSession::maybe(
         Some(PromptConfig {
             enabled: true,
-            interval: Duration::from_secs(60),
+            first_after: Duration::from_secs(60),
+            repeat_after: Duration::from_secs(60),
             max_prompts: None,
             color: PromptColor::Plain,
             ..PromptConfig::default()

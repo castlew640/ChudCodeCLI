@@ -233,7 +233,8 @@ pub fn prompt_config_from_resolved(runtime: &ResolvedRuntimeConfig) -> PromptCon
 
     PromptConfig {
         enabled: runtime.prompts.enabled,
-        interval: runtime.prompts.repeat_after,
+        first_after: runtime.silence.quiet_after,
+        repeat_after: runtime.prompts.repeat_after,
         color: match runtime.terminal.color {
             ColorMode::Never => PromptColor::Plain,
             ColorMode::Auto | ColorMode::Always => PromptColor::Styled,

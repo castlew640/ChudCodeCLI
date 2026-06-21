@@ -113,6 +113,8 @@ fn resolved_quiet_after_controls_first_pty_prompt_interval() {
             "replace",
             "--prompt",
             "Configured quick prompt.",
+            "--color",
+            "never",
             "--max-prompts",
             "1",
             "codex",

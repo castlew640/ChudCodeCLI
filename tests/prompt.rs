@@ -12,7 +12,8 @@ fn prompt_tracker_repeats_at_equal_intervals_during_continued_silence() {
     let interval = Duration::from_secs(30);
     let mut tracker = PromptTracker::new(
         PromptConfig {
-            interval,
+            first_after: interval,
+            repeat_after: interval,
             ..PromptConfig::default()
         },
         start,
@@ -30,12 +31,34 @@ fn prompt_tracker_repeats_at_equal_intervals_during_continued_silence() {
 }
 
 #[test]
+fn prompt_tracker_uses_first_after_then_repeat_after() {
+    let start = Instant::now();
+    let mut tracker = PromptTracker::new(
+        PromptConfig {
+            first_after: Duration::from_secs(5),
+            repeat_after: Duration::from_secs(20),
+            ..PromptConfig::default()
+        },
+        start,
+    );
+
+    assert_eq!(tracker.tick(start + Duration::from_secs(4)), None);
+    let first = tracker.tick(start + Duration::from_secs(5)).unwrap();
+    assert_eq!(first.sequence_number, 1);
+
+    assert_eq!(tracker.tick(start + Duration::from_secs(24)), None);
+    let second = tracker.tick(start + Duration::from_secs(25)).unwrap();
+    assert_eq!(second.sequence_number, 2);
+}
+
+#[test]
 fn delayed_prompt_tick_does_not_emit_catch_up_prompts() {
     let start = Instant::now();
     let interval = Duration::from_secs(30);
     let mut tracker = PromptTracker::new(
         PromptConfig {
-            interval,
+            first_after: interval,
+            repeat_after: interval,
             ..PromptConfig::default()
         },
         start,
@@ -57,7 +80,8 @@ fn prompt_config_default_uses_silence_interval_and_no_cap() {
     let config = PromptConfig::default();
 
     assert!(config.enabled);
-    assert_eq!(config.interval, SilenceConfig::default().quiet_after);
+    assert_eq!(config.first_after, SilenceConfig::default().quiet_after);
+    assert_eq!(config.repeat_after, SilenceConfig::default().quiet_after);
     assert_eq!(config.max_prompts, None);
 }
 
@@ -67,7 +91,8 @@ fn max_prompts_caps_each_quiet_stretch_and_output_resets_state() {
     let interval = Duration::from_secs(10);
     let mut tracker = PromptTracker::new(
         PromptConfig {
-            interval,
+            first_after: interval,
+            repeat_after: interval,
             max_prompts: Some(2),
             ..PromptConfig::default()
         },
@@ -172,7 +197,8 @@ fn disabled_prompt_config_never_emits_prompt_events() {
     let mut tracker = PromptTracker::new(
         PromptConfig {
             enabled: false,
-            interval: Duration::from_secs(10),
+            first_after: Duration::from_secs(10),
+            repeat_after: Duration::from_secs(10),
             ..PromptConfig::default()
         },
         start,

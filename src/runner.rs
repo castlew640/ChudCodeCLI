@@ -136,10 +136,9 @@ pub fn run_child(spec: &LaunchSpec) -> Result<ExitStatus, LaunchError> {
 pub fn run_child_with_signal_cleanup(
     spec: &LaunchSpec,
     signals: &SignalState,
+    silence_config: SilenceConfig,
     prompt_config: PromptConfig,
 ) -> Result<RunStatus, LaunchError> {
-    let silence_config = SilenceConfig::default();
-
     match choose_terminal_mode(current_terminal_handles()) {
         TerminalMode::Pty => {
             let relay_options =
