@@ -115,7 +115,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. User can inspect the resolved effective configuration without launching Codex.
   5. User can select a built-in prompt pack, configure custom prompt text, or provide custom prompts through a CLI flag or prompts file for one run.
 
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 **Wave 1**
 
@@ -127,7 +127,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 04-03-PLAN.md - Prompt pack, custom prompt, inline prompt, and prompt-file personalization.
+- [x] 04-03-PLAN.md - Prompt pack, custom prompt, inline prompt, and prompt-file personalization.
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -158,7 +158,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 1. Transparent Wrapper Core | 3/3 | Complete    | 2026-06-17 |
 | 2. PTY Relay and Silence State Machine | 3/3 | Verified; security pending | - |
 | 3. Conservative Prompt Rendering | 3/3 | Complete    | 2026-06-19 |
-| 4. Config and Prompt Personalization | 2/4 | In Progress|  |
+| 4. Config and Prompt Personalization | 3/4 | In Progress|  |
 | 5. Packaging, Trust, and Release Polish | 0/TBD | Not started | - |
 
 ## Coverage

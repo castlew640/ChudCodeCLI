@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 04
 current_phase_name: config-and-prompt-personalization
 status: executing
-stopped_at: Completed 04-02-PLAN.md
-last_updated: "2026-06-21T14:35:55.669Z"
+stopped_at: Completed 04-03-PLAN.md
+last_updated: "2026-06-21T14:49:43.890Z"
 last_activity: 2026-06-21
-last_activity_desc: Completed 04-02 and continuing to 04-03
+last_activity_desc: Completed 04-03 and ready for 04-04
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 13
-  completed_plans: 11
-  percent: 60
+  completed_plans: 12
+  percent: 92
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-06-17)
 ## Current Position
 
 Phase: 04 (config-and-prompt-personalization) — EXECUTING
-Plan: 3 of 4
-Status: 04-02 complete; executing Wave 3 / Plan 04-03
-Last activity: 2026-06-21 — Completed 04-02 and continuing to 04-03
+Plan: 4 of 4
+Status: 04-03 complete; ready for Wave 4 / Plan 04-04
+Last activity: 2026-06-21 — Completed 04-03 and ready for 04-04
 
-Progress: [██████████] 9/9 plans (100%)
+Progress: [█████████░] 12/13 plans (92%)
 
 ## Performance Metrics
 
@@ -60,6 +60,7 @@ Progress: [██████████] 9/9 plans (100%)
 | Phase 03 P01 | 398 | 3 tasks | 6 files |
 | Phase 03 P02 | 364 | 2 tasks | 4 files |
 | Phase 04 P01 | 720 | 3 tasks | 5 files |
+| Phase 04 P03 | 8min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Fallback mode never receives prompt renderer config; it keeps silence tracking only.
 - [Phase 04]: Phase 04 Plan 01 records human package-legitimacy approval for serde, toml, and directories; this is not a malware-free guarantee.
 - [Phase 04]: Phase 04 Plan 01 keeps config resolution in src/config.rs and defers prompt catalog construction to later plans.
+- [Phase 04]: Prompt packs remain local built-ins; no remote pack loading, marketplace behavior, or randomization was added.
+- [Phase 04]: Config and inline CLI prompt text containing control characters fails before launch; unsafe prompt-file lines are skipped with warnings.
+- [Phase 04]: Missing prompt files warn and fall back to the selected pack, while empty final catalogs warn and use the default classic pack.
 
 ### Pending Todos
 
@@ -98,6 +102,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-06-20T16:01:34.929Z
-Stopped at: Completed 04-02-PLAN.md
+Last session: 2026-06-21T14:49:43.885Z
+Stopped at: Completed 04-03-PLAN.md
 Resume file: None
