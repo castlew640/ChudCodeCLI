@@ -1,9 +1,12 @@
 use std::env;
 use std::ffi::OsString;
 use std::fs;
+use std::io::Read;
 use std::path::Path;
+use std::thread;
 
 use assert_cmd::Command;
+use predicates::prelude::PredicateBooleanExt;
 use predicates::str::contains;
 use tempfile::TempDir;
 
@@ -91,6 +94,66 @@ fn missing_command_reports_attempted_command_and_path_guidance() {
         ));
 }
 
+#[cfg(unix)]
+#[test]
+fn resolved_quiet_after_controls_first_pty_prompt_interval() {
+    let bin_dir = TempDir::new().unwrap();
+    let config_home = TempDir::new().unwrap();
+    write_slow_fake_codex(bin_dir.path());
+
+    let output = run_drunkcodex_under_pty(
+        bin_dir.path(),
+        config_home.path(),
+        [
+            "--quiet-after",
+            "100ms",
+            "--repeat-after",
+            "5s",
+            "--prompt-mode",
+            "replace",
+            "--prompt",
+            "Configured quick prompt.",
+            "--max-prompts",
+            "1",
+            "codex",
+        ],
+    );
+
+    assert!(output.contains("fake-codex: start"), "{output:?}");
+    assert!(
+        output.contains("[drunkcodex] Configured quick prompt."),
+        "resolved quiet-after should drive the first PTY prompt before the fake child resumes: {output:?}"
+    );
+    assert!(output.contains("fake-codex: resumed"), "{output:?}");
+}
+
+#[test]
+fn fallback_launch_stays_prompt_free_with_resolved_prompt_config() {
+    let bin_dir = TempDir::new().unwrap();
+    let config_home = TempDir::new().unwrap();
+    write_fake_codex(bin_dir.path(), 0);
+
+    Command::cargo_bin("drunkcodex")
+        .unwrap()
+        .env("PATH", prepend_to_path(bin_dir.path()))
+        .env("XDG_CONFIG_HOME", config_home.path())
+        .args([
+            "--quiet-after",
+            "1ms",
+            "--repeat-after",
+            "1ms",
+            "--prompt-mode",
+            "replace",
+            "--prompt",
+            "Fallback must not print this.",
+            "codex",
+        ])
+        .assert()
+        .success()
+        .stdout(contains("Fallback must not print this.").not())
+        .stdout(contains("[drunkcodex]").not());
+}
+
 fn prepend_to_path(path: &Path) -> OsString {
     let old_path = env::var_os("PATH").unwrap_or_default();
     env::join_paths(std::iter::once(path.to_path_buf()).chain(env::split_paths(&old_path))).unwrap()
@@ -142,6 +205,75 @@ printf '%s' \"$1\" > \"$DRUNKCODEX_TEST_ARG_FILE\"
     let mut permissions = fs::metadata(&path).unwrap().permissions();
     permissions.set_mode(0o755);
     fs::set_permissions(path, permissions).unwrap();
+}
+
+#[cfg(unix)]
+fn write_slow_fake_codex(dir: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let path = dir.join("codex");
+    fs::write(
+        &path,
+        "\
+#!/bin/sh
+printf 'fake-codex: start\\n'
+sleep 1
+printf 'fake-codex: resumed\\n'
+",
+    )
+    .unwrap();
+
+    let mut permissions = fs::metadata(&path).unwrap().permissions();
+    permissions.set_mode(0o755);
+    fs::set_permissions(path, permissions).unwrap();
+}
+
+#[cfg(unix)]
+fn run_drunkcodex_under_pty<const N: usize>(
+    bin_dir: &Path,
+    config_home: &Path,
+    args: [&str; N],
+) -> String {
+    use portable_pty::{CommandBuilder, PtySize};
+
+    let pty_system = portable_pty::native_pty_system();
+    let pair = pty_system
+        .openpty(PtySize {
+            rows: 24,
+            cols: 80,
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .unwrap();
+
+    let mut command = CommandBuilder::new(assert_cmd::cargo::cargo_bin("drunkcodex"));
+    command.args(args);
+    command.env("PATH", prepend_to_path(bin_dir));
+    command.env("XDG_CONFIG_HOME", config_home.as_os_str());
+    command.env_remove("NO_COLOR");
+    command.env_remove("DRUNKCODEX_QUIET_AFTER");
+    command.env_remove("DRUNKCODEX_REPEAT_AFTER");
+    command.env_remove("DRUNKCODEX_MAX_PROMPTS");
+    command.env_remove("DRUNKCODEX_PROMPTS_ENABLED");
+    command.env_remove("DRUNKCODEX_PROMPT_PACK");
+    command.env_remove("DRUNKCODEX_PROMPT_MODE");
+    command.env_remove("DRUNKCODEX_COLOR");
+
+    let mut reader = pair.master.try_clone_reader().unwrap();
+    let mut child = pair.slave.spawn_command(command).unwrap();
+    drop(pair.slave);
+
+    let reader_thread = thread::spawn(move || {
+        let mut output = Vec::new();
+        reader.read_to_end(&mut output).unwrap();
+        output
+    });
+
+    let status = child.wait().unwrap();
+    let output = reader_thread.join().unwrap();
+
+    assert_eq!(status.exit_code(), 0);
+    String::from_utf8_lossy(&output).into_owned()
 }
 
 #[cfg(windows)]

@@ -161,15 +161,31 @@ fn readme_documents_active_phase_three_prompt_contract() {
 }
 
 #[test]
-fn readme_keeps_phase_four_personalization_out_of_active_behavior() {
+fn readme_documents_active_phase_four_config_and_prompt_personalization() {
     let readme = fs::read_to_string("README.md").unwrap();
 
     assert_contains(
         &readme,
-        "Persistent config files, prompt packs, custom prompt lists, prompt files, and effective-config inspection are Phase 4 behavior",
+        "DrunkCodex reads `drunkcodex.toml` from the platform config directory",
     );
-    assert!(!readme.contains("custom prompt lists are active"));
-    assert!(!readme.contains("prompt files are active"));
+    assert_contains(
+        &readme,
+        "defaults -> config file -> environment variables -> CLI flags",
+    );
+    assert_contains(&readme, "`--show-config`");
+    assert_contains(&readme, "`classic`, `hydration`, and `focus`");
+    assert_contains(&readme, "`--prompt \"Stretch break.\"`");
+    assert_contains(&readme, "`--prompts-file ./prompts.txt`");
+    assert_contains(&readme, "one prompt per non-empty line");
+    assert_contains(
+        &readme,
+        "fallback and non-TTY sessions do not render prompts",
+    );
+    assert_contains(&readme, "There is no setup wizard");
+    assert_contains(&readme, "No prompt packs are downloaded");
+    assert_contains(&readme, "does not use token-usage triggers");
+    assert!(!readme.contains("effective-config inspection are Phase 4 behavior"));
+    assert!(!readme.contains("They are not implemented in Phase 3"));
 }
 
 #[test]

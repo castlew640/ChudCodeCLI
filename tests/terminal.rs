@@ -8,7 +8,7 @@ use std::sync::{
 use std::time::{Duration, Instant};
 
 use drunkcodex::cli::{LaunchSpec, WrapperMode};
-use drunkcodex::prompt::{PromptColor, PromptConfig, PromptEvent, PromptSession};
+use drunkcodex::prompt::{PromptCatalog, PromptColor, PromptConfig, PromptEvent, PromptSession};
 use drunkcodex::runner::RunStatus;
 use drunkcodex::signals::SignalState;
 use drunkcodex::terminal::{
@@ -180,6 +180,38 @@ fn prompt_thread_writes_prompt_events_through_parent_writer() {
 
     let output = String::from_utf8(bytes.lock().unwrap().clone()).unwrap();
     assert!(output.contains("[drunkcodex]"));
+}
+
+#[test]
+fn prompt_thread_writes_personalized_prompts_through_parent_writer() {
+    let bytes = Arc::new(Mutex::new(Vec::new()));
+    let writer = Arc::new(Mutex::new(ParentTerminalWriter::new(SharedBufferWriter {
+        bytes: Arc::clone(&bytes),
+    })));
+    let session = PromptSession::maybe(
+        Some(PromptConfig {
+            enabled: true,
+            first_after: Duration::ZERO,
+            repeat_after: Duration::from_secs(60),
+            max_prompts: Some(1),
+            color: PromptColor::Plain,
+            catalog: PromptCatalog::from_prompts(vec!["Custom parent prompt.".to_owned()]),
+        }),
+        Instant::now(),
+    );
+
+    let prompt_thread = spawn_prompt_thread(
+        session.handle(),
+        Arc::clone(&writer),
+        Duration::from_millis(1),
+    );
+    std::thread::sleep(Duration::from_millis(20));
+    session.stop();
+    join_prompt_thread(Some(prompt_thread), OsStr::new("codex")).unwrap();
+
+    let output = String::from_utf8(bytes.lock().unwrap().clone()).unwrap();
+    assert!(output.contains("[drunkcodex] Custom parent prompt."));
+    assert!(!output.contains("Codex is thinking"));
 }
 
 #[test]
