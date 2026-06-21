@@ -9,6 +9,7 @@ use clap::{CommandFactory, Parser, ValueHint, error::ErrorKind};
 use crate::config::{
     CliOverrides, ColorMode, ResolvedConfig, ResolvedRuntimeConfig, render_color_mode,
     render_duration, render_max_prompts, render_prompt_enabled, render_prompt_mode,
+    resolve_prompt_catalog,
 };
 use crate::prompt::{PromptColor, PromptConfig};
 
@@ -176,6 +177,8 @@ fn parsed_from_cli(cli: Cli) -> Result<ParsedCli, clap::Error> {
         prompts_enabled: cli.off.then_some(false),
         prompt_pack: None,
         prompt_mode: None,
+        custom_prompts: Vec::new(),
+        prompts_file: None,
         color: cli.no_color.then(|| "never".to_owned()).or(cli.color),
     };
 
@@ -201,6 +204,8 @@ pub fn normalize_command_tail(command_tail: Vec<OsString>) -> Result<LaunchSpec,
 }
 
 pub fn prompt_config_from_resolved(runtime: &ResolvedRuntimeConfig) -> PromptConfig {
+    let (catalog, _) = resolve_prompt_catalog(&runtime.prompts);
+
     PromptConfig {
         enabled: runtime.prompts.enabled,
         interval: runtime.prompts.repeat_after,
@@ -209,6 +214,7 @@ pub fn prompt_config_from_resolved(runtime: &ResolvedRuntimeConfig) -> PromptCon
             ColorMode::Auto | ColorMode::Always => PromptColor::Styled,
         },
         max_prompts: runtime.prompts.max_prompts,
+        catalog,
     }
 }
 
@@ -223,6 +229,7 @@ pub fn render_dry_run(spec: &LaunchSpec, config: &ResolvedConfig) -> Result<Stri
     let cwd = env::current_dir().context("failed to read current working directory")?;
     let resolved = resolve_for_display(&spec.program);
     let forwarded_args = render_forwarded_args(&spec.args);
+    let (catalog, _) = resolve_prompt_catalog(&config.runtime.prompts);
 
     Ok(format!(
         "\
@@ -239,6 +246,7 @@ repeat after: {repeat_after}
 max prompts: {max_prompts}
 prompt pack: {prompt_pack}
 prompt mode: {prompt_mode}
+prompt count: {prompt_count}
 color: {color}
 launch: not executed (--dry-run)
 ",
@@ -251,8 +259,9 @@ launch: not executed (--dry-run)
         quiet_after = render_duration(config.runtime.silence.quiet_after),
         repeat_after = render_duration(config.runtime.prompts.repeat_after),
         max_prompts = render_max_prompts(config.runtime.prompts.max_prompts),
-        prompt_pack = config.runtime.prompts.pack,
+        prompt_pack = config.runtime.prompts.pack.as_str(),
         prompt_mode = render_prompt_mode(config.runtime.prompts.mode),
+        prompt_count = catalog.len(),
         color = render_color_mode(config.runtime.terminal.color),
     ))
 }

@@ -13,18 +13,90 @@ pub const BUILT_IN_PROMPTS: [&str; 7] = [
     "Silence streak continues. Sip-sized intermission.",
 ];
 
+const HYDRATION_PROMPTS: [&str; 5] = [
+    "Quiet stretch. Water checkpoint if you want one.",
+    "Codex is thinking. Tiny hydration intermission.",
+    "No output yet. Give your shoulders a reset.",
+    "Still quiet. Sip water, coffee, or whatever helps.",
+    "Contemplation mode. Breathe, blink, hydrate.",
+];
+
+const FOCUS_PROMPTS: [&str; 5] = [
+    "Quiet stretch. Review the next small step.",
+    "Codex is thinking. Scan your diff queue.",
+    "No output yet. Name the next commit in your head.",
+    "Still quiet. Check whether the failing test is obvious.",
+    "Contemplation mode. Keep the context warm.",
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PromptPackName {
+    Classic,
+    Hydration,
+    Focus,
+}
+
+impl PromptPackName {
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "classic" => Some(Self::Classic),
+            "hydration" => Some(Self::Hydration),
+            "focus" => Some(Self::Focus),
+            _ => None,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Classic => "classic",
+            Self::Hydration => "hydration",
+            Self::Focus => "focus",
+        }
+    }
+
+    pub fn pack(self) -> PromptPack {
+        match self {
+            Self::Classic => PromptPack {
+                name: self,
+                prompts: &BUILT_IN_PROMPTS,
+            },
+            Self::Hydration => PromptPack {
+                name: self,
+                prompts: &HYDRATION_PROMPTS,
+            },
+            Self::Focus => PromptPack {
+                name: self,
+                prompts: &FOCUS_PROMPTS,
+            },
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PromptPack {
+    pub name: PromptPackName,
+    prompts: &'static [&'static str],
+}
+
+impl PromptPack {
+    pub fn prompts(self) -> &'static [&'static str] {
+        self.prompts
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PromptColor {
     Styled,
     Plain,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PromptConfig {
     pub enabled: bool,
     pub interval: Duration,
     pub max_prompts: Option<usize>,
     pub color: PromptColor,
+    pub catalog: PromptCatalog,
 }
 
 impl Default for PromptConfig {
@@ -34,47 +106,78 @@ impl Default for PromptConfig {
             interval: SilenceConfig::default().quiet_after,
             max_prompts: None,
             color: PromptColor::Styled,
+            catalog: PromptCatalog::default(),
         }
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PromptEvent {
-    pub prompt: &'static str,
+    pub prompt: String,
     pub prompt_index: usize,
     pub sequence_number: usize,
     pub color: PromptColor,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PromptCatalog {
-    prompts: &'static [&'static str],
+    prompts: Vec<String>,
 }
 
 impl PromptCatalog {
     pub fn new(prompts: &'static [&'static str]) -> Self {
-        Self { prompts }
+        Self::from_prompts(prompts.iter().map(|prompt| (*prompt).to_owned()))
     }
 
-    pub fn prompt_at(&self, index: usize) -> &'static str {
+    pub fn for_pack(pack: PromptPackName) -> Self {
+        Self::new(pack.pack().prompts())
+    }
+
+    pub fn from_prompts<I>(prompts: I) -> Self
+    where
+        I: IntoIterator<Item = String>,
+    {
+        Self {
+            prompts: prompts.into_iter().collect(),
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.prompts.len()
+    }
+
+    pub fn prompts(&self) -> &[String] {
+        &self.prompts
+    }
+
+    pub fn is_empty(&self) -> bool {
         if self.prompts.is_empty() {
-            return "";
+            return true;
         }
 
-        self.prompts[index % self.prompts.len()]
+        false
+    }
+
+    pub fn prompt_at(&self, index: usize) -> Option<&str> {
+        if self.prompts.is_empty() {
+            return None;
+        }
+
+        self.prompts
+            .get(index % self.prompts.len())
+            .map(String::as_str)
     }
 }
 
 impl Default for PromptCatalog {
     fn default() -> Self {
-        Self::new(&BUILT_IN_PROMPTS)
+        Self::for_pack(PromptPackName::Classic)
     }
 }
 
 #[derive(Debug)]
 pub struct PromptTracker {
     config: PromptConfig,
-    catalog: PromptCatalog,
     next_prompt_at: Instant,
     emitted_in_stretch: usize,
     prompt_index: usize,
@@ -83,10 +186,10 @@ pub struct PromptTracker {
 
 impl PromptTracker {
     pub fn new(config: PromptConfig, start: Instant) -> Self {
+        let interval = config.interval;
         Self {
             config,
-            catalog: PromptCatalog::default(),
-            next_prompt_at: start + config.interval,
+            next_prompt_at: start + interval,
             emitted_in_stretch: 0,
             prompt_index: 0,
             active: true,
@@ -119,8 +222,13 @@ impl PromptTracker {
         }
 
         let prompt_index = self.prompt_index;
+        let prompt = self
+            .config
+            .catalog
+            .prompt_at(prompt_index)
+            .map(str::to_owned)?;
         let event = PromptEvent {
-            prompt: self.catalog.prompt_at(prompt_index),
+            prompt,
             prompt_index,
             sequence_number: self.emitted_in_stretch + 1,
             color: self.config.color,
@@ -227,4 +335,12 @@ pub fn resolve_prompt_color(no_color: bool, no_color_env: Option<&str>) -> Promp
     } else {
         PromptColor::Styled
     }
+}
+
+pub fn validate_prompt_text(prompt: &str) -> Result<(), &'static str> {
+    if prompt.chars().any(char::is_control) {
+        return Err("prompt text must not contain terminal control characters");
+    }
+
+    Ok(())
 }

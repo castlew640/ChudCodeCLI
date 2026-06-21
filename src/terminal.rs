@@ -45,7 +45,7 @@ impl<W: Write> ParentTerminalWriter<W> {
     }
 
     pub fn write_prompt_line(&mut self, event: PromptEvent, color: PromptColor) -> io::Result<()> {
-        let line = render_prompt_line(event.prompt, color);
+        let line = render_prompt_line(&event.prompt, color);
         self.inner.write_all(line.as_bytes())?;
         self.inner.flush()
     }
@@ -73,7 +73,8 @@ where
                 let mut output = output.lock().map_err(|_| {
                     io::Error::new(io::ErrorKind::Other, "parent terminal writer lock poisoned")
                 })?;
-                output.write_prompt_line(event, event.color)?;
+                let color = event.color;
+                output.write_prompt_line(event, color)?;
             }
 
             thread::sleep(poll_interval);
@@ -247,7 +248,11 @@ pub fn run_pty_relay(
     ensure_program_resolvable(&spec.program)?;
     let start = Instant::now();
     let silence_session = SilenceSession::maybe(options.silence_config, start);
-    let prompt_session = PromptSession::maybe(options.prompt_config, start);
+    let prompt_enabled = options
+        .prompt_config
+        .as_ref()
+        .is_some_and(|config| config.enabled);
+    let prompt_session = PromptSession::maybe(options.prompt_config.clone(), start);
 
     let _raw_mode =
         RawModeGuard::acquire(options.enable_raw_mode).map_err(|source| LaunchError::Spawn {
@@ -306,16 +311,13 @@ pub fn run_pty_relay(
         prompt_session.handle(),
         Arc::clone(&parent_output),
     );
-    let prompt_thread = options
-        .prompt_config
-        .filter(|config| config.enabled)
-        .map(|_| {
-            spawn_prompt_thread(
-                prompt_session.handle(),
-                Arc::clone(&parent_output),
-                RELAY_POLL_INTERVAL,
-            )
-        });
+    let prompt_thread = prompt_enabled.then(|| {
+        spawn_prompt_thread(
+            prompt_session.handle(),
+            Arc::clone(&parent_output),
+            RELAY_POLL_INTERVAL,
+        )
+    });
 
     if let Some(writer) = writer {
         spawn_stdin_thread(writer);

@@ -8,11 +8,12 @@ use anyhow::{Context, Result, anyhow, bail};
 use directories::ProjectDirs;
 use serde::Deserialize;
 
+use crate::prompt::{PromptCatalog, PromptPackName, validate_prompt_text};
 use crate::silence::SilenceConfig;
 
 const CONFIG_FILE_NAME: &str = "drunkcodex.toml";
 const DEFAULT_REPEAT_AFTER: Duration = Duration::from_secs(30);
-const DEFAULT_PROMPT_PACK: &str = "classic";
+const DEFAULT_PROMPT_PACK: PromptPackName = PromptPackName::Classic;
 const DEFAULT_PROMPT_MODE: PromptMergeMode = PromptMergeMode::Append;
 
 const ALLOWED_TOP_LEVEL_KEYS: &[&str] = &["silence", "prompts", "terminal"];
@@ -26,7 +27,6 @@ const ALLOWED_PROMPTS_KEYS: &[&str] = &[
     "custom",
 ];
 const ALLOWED_TERMINAL_KEYS: &[&str] = &["color"];
-const ALLOWED_PROMPT_PACKS: &[&str] = &["classic", "hydration", "focus"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConfigPaths {
@@ -68,6 +68,8 @@ pub struct CliOverrides {
     pub prompts_enabled: Option<bool>,
     pub prompt_pack: Option<String>,
     pub prompt_mode: Option<String>,
+    pub custom_prompts: Vec<String>,
+    pub prompts_file: Option<PathBuf>,
     pub color: Option<String>,
 }
 
@@ -161,9 +163,10 @@ pub struct ResolvedPromptConfig {
     pub enabled: bool,
     pub repeat_after: Duration,
     pub max_prompts: Option<usize>,
-    pub pack: String,
+    pub pack: PromptPackName,
     pub mode: PromptMergeMode,
     pub custom: Vec<String>,
+    pub prompts_file: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -177,9 +180,10 @@ struct ResolvedBuilder {
     prompts_enabled: bool,
     repeat_after: Duration,
     max_prompts: Option<usize>,
-    prompt_pack: String,
+    prompt_pack: PromptPackName,
     prompt_mode: PromptMergeMode,
     custom_prompts: Vec<String>,
+    prompts_file: Option<PathBuf>,
     color: ColorMode,
 }
 
@@ -190,9 +194,10 @@ impl Default for ResolvedBuilder {
             prompts_enabled: true,
             repeat_after: DEFAULT_REPEAT_AFTER,
             max_prompts: None,
-            prompt_pack: DEFAULT_PROMPT_PACK.to_owned(),
+            prompt_pack: DEFAULT_PROMPT_PACK,
             prompt_mode: DEFAULT_PROMPT_MODE,
             custom_prompts: Vec::new(),
+            prompts_file: None,
             color: ColorMode::Auto,
         }
     }
@@ -213,6 +218,7 @@ impl ResolvedBuilder {
                     pack: self.prompt_pack,
                     mode: self.prompt_mode,
                     custom: self.custom_prompts,
+                    prompts_file: self.prompts_file,
                 },
                 terminal: ResolvedTerminalConfig { color: self.color },
             },
@@ -222,6 +228,8 @@ impl ResolvedBuilder {
 }
 
 pub fn render_effective_config(config: &ResolvedConfig) -> String {
+    let (catalog, _) = resolve_prompt_catalog(&config.runtime.prompts);
+
     format!(
         "\
 DrunkCodex effective config
@@ -232,6 +240,7 @@ repeat after: {repeat_after}
 max prompts: {max_prompts}
 prompt pack: {prompt_pack}
 prompt mode: {prompt_mode}
+prompt count: {prompt_count}
 color: {color}
 ",
         config_file = config.paths.config_file.display(),
@@ -239,8 +248,9 @@ color: {color}
         quiet_after = render_duration(config.runtime.silence.quiet_after),
         repeat_after = render_duration(config.runtime.prompts.repeat_after),
         max_prompts = render_max_prompts(config.runtime.prompts.max_prompts),
-        prompt_pack = config.runtime.prompts.pack,
+        prompt_pack = config.runtime.prompts.pack.as_str(),
         prompt_mode = render_prompt_mode(config.runtime.prompts.mode),
+        prompt_count = catalog.len(),
         color = render_color_mode(config.runtime.terminal.color),
     )
 }
@@ -269,6 +279,105 @@ pub fn load_file_config(path: &Path) -> Result<(Option<FileConfig>, Vec<ConfigWa
     Ok((Some(config), warnings))
 }
 
+pub fn load_prompt_file_lines(path: &Path) -> (Vec<String>, Vec<ConfigWarning>) {
+    let loaded = load_prompt_file_lines_with_status(path);
+    (loaded.prompts, loaded.warnings)
+}
+
+pub fn resolve_prompt_catalog(
+    config: &ResolvedPromptConfig,
+) -> (PromptCatalog, Vec<ConfigWarning>) {
+    let mut warnings = Vec::new();
+    let mut custom_prompts = non_empty_prompt_lines(&config.custom);
+    let mut prompt_file_unavailable = false;
+
+    if let Some(path) = &config.prompts_file {
+        let loaded = load_prompt_file_lines_with_status(path);
+        prompt_file_unavailable = loaded.unavailable;
+        warnings.extend(loaded.warnings);
+        custom_prompts.extend(loaded.prompts);
+    }
+
+    let selected_pack = PromptCatalog::for_pack(config.pack);
+    let mut prompts = match config.mode {
+        PromptMergeMode::Append => selected_pack.prompts().to_vec(),
+        PromptMergeMode::Replace if prompt_file_unavailable && custom_prompts.is_empty() => {
+            selected_pack.prompts().to_vec()
+        }
+        PromptMergeMode::Replace => Vec::new(),
+    };
+
+    prompts.extend(custom_prompts);
+
+    if prompts.is_empty() {
+        warnings.push(ConfigWarning::new(
+            "warning: empty prompt catalog; using default classic prompt pack",
+        ));
+        return (PromptCatalog::for_pack(PromptPackName::Classic), warnings);
+    }
+
+    (PromptCatalog::from_prompts(prompts), warnings)
+}
+
+struct LoadedPromptFileLines {
+    prompts: Vec<String>,
+    warnings: Vec<ConfigWarning>,
+    unavailable: bool,
+}
+
+fn load_prompt_file_lines_with_status(path: &Path) -> LoadedPromptFileLines {
+    let contents = match fs::read_to_string(path) {
+        Ok(contents) => contents,
+        Err(error) => {
+            return LoadedPromptFileLines {
+                prompts: Vec::new(),
+                warnings: vec![ConfigWarning::new(format!(
+                    "warning: prompt file {} could not be read; using selected prompt pack ({error})",
+                    path.display()
+                ))],
+                unavailable: true,
+            };
+        }
+    };
+
+    let mut prompts = Vec::new();
+    let mut warnings = Vec::new();
+
+    for (line_index, line) in contents.lines().enumerate() {
+        let prompt = line.trim();
+        if prompt.is_empty() {
+            continue;
+        }
+
+        if let Err(message) = validate_prompt_text(prompt) {
+            warnings.push(ConfigWarning::new(format!(
+                "warning: skipped unsafe prompt line {} from {}: {message}",
+                line_index + 1,
+                path.display()
+            )));
+            continue;
+        }
+
+        prompts.push(prompt.to_owned());
+    }
+
+    LoadedPromptFileLines {
+        prompts,
+        warnings,
+        unavailable: false,
+    }
+}
+
+fn non_empty_prompt_lines(prompts: &[String]) -> Vec<String> {
+    prompts
+        .iter()
+        .filter_map(|prompt| {
+            let prompt = prompt.trim();
+            (!prompt.is_empty()).then(|| prompt.to_owned())
+        })
+        .collect()
+}
+
 pub fn resolve_config(cli: CliOverrides) -> Result<ResolvedConfig> {
     let paths = ConfigPaths {
         config_file: default_config_path()?,
@@ -293,7 +402,7 @@ fn resolve_config_from_parts_with_warnings(
     file_config: Option<FileConfig>,
     env: EnvOverrides,
     cli: CliOverrides,
-    warnings: Vec<ConfigWarning>,
+    mut warnings: Vec<ConfigWarning>,
 ) -> Result<ResolvedConfig> {
     let mut builder = ResolvedBuilder::default();
 
@@ -304,7 +413,14 @@ fn resolve_config_from_parts_with_warnings(
     apply_env_overrides(&mut builder, env)?;
     apply_cli_overrides(&mut builder, cli)?;
 
-    Ok(builder.finish(paths, warnings))
+    let config = builder.finish(paths, Vec::new());
+    let (_, catalog_warnings) = resolve_prompt_catalog(&config.runtime.prompts);
+    warnings.extend(catalog_warnings);
+
+    Ok(ResolvedConfig {
+        actions: ResolvedActions { warnings },
+        ..config
+    })
 }
 
 pub fn parse_duration_value(value: DurationValue) -> Result<Duration> {
@@ -404,7 +520,7 @@ fn apply_file_config(builder: &mut ResolvedBuilder, config: FileConfig) -> Resul
             builder.prompt_mode = parse_prompt_mode("prompts.mode", &mode)?;
         }
         if let Some(custom) = prompts.custom {
-            builder.custom_prompts = custom;
+            builder.custom_prompts = validate_custom_prompts("prompts.custom", custom)?;
         }
     }
 
@@ -468,6 +584,14 @@ fn apply_cli_overrides(builder: &mut ResolvedBuilder, cli: CliOverrides) -> Resu
     }
     if let Some(mode) = cli.prompt_mode {
         builder.prompt_mode = parse_prompt_mode("cli.prompt_mode", &mode)?;
+    }
+    if !cli.custom_prompts.is_empty() {
+        builder
+            .custom_prompts
+            .extend(validate_custom_prompts("cli.prompt", cli.custom_prompts)?);
+    }
+    if let Some(prompts_file) = cli.prompts_file {
+        builder.prompts_file = Some(prompts_file);
     }
     if let Some(color) = cli.color {
         builder.color = parse_color_mode("cli.color", &color)?;
@@ -554,12 +678,21 @@ fn parse_bool(key: &str, value: &str) -> Result<bool> {
     }
 }
 
-fn validate_prompt_pack(key: &str, value: String) -> Result<String> {
-    if ALLOWED_PROMPT_PACKS.contains(&value.as_str()) {
-        return Ok(value);
+fn validate_prompt_pack(key: &str, value: String) -> Result<PromptPackName> {
+    if let Some(pack) = PromptPackName::parse(&value) {
+        return Ok(pack);
     }
 
     bail!("invalid {key}: unknown prompt pack '{value}' (expected classic, hydration, or focus)");
+}
+
+fn validate_custom_prompts(key: &str, prompts: Vec<String>) -> Result<Vec<String>> {
+    for (index, prompt) in prompts.iter().enumerate() {
+        validate_prompt_text(prompt)
+            .map_err(|message| anyhow!("invalid {key}[{index}]: {message}"))?;
+    }
+
+    Ok(prompts)
 }
 
 fn parse_prompt_mode(key: &str, value: &str) -> Result<PromptMergeMode> {
