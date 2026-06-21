@@ -1,12 +1,14 @@
+use std::fs;
 use std::path::PathBuf;
 use std::time::Duration;
 
 use drunkcodex::config::{
     CliOverrides, ColorMode, ConfigPaths, DurationValue, EnvOverrides, FileConfig,
     FilePromptsConfig, FileSilenceConfig, FileTerminalConfig, PromptMergeMode,
-    collect_unknown_key_warnings, default_config_path, parse_duration_value,
-    resolve_config_from_parts,
+    collect_unknown_key_warnings, default_config_path, load_prompt_file_lines,
+    parse_duration_value, resolve_config_from_parts, resolve_prompt_catalog,
 };
+use drunkcodex::prompt::{PromptCatalog, PromptPackName};
 use tempfile::TempDir;
 
 #[test]
@@ -83,6 +85,8 @@ fn precedence_order_is_stable() {
         prompts_enabled: None,
         prompt_pack: Some("classic".to_owned()),
         prompt_mode: Some("replace".to_owned()),
+        custom_prompts: Vec::new(),
+        prompts_file: None,
         color: Some("always".to_owned()),
     };
 
@@ -100,6 +104,185 @@ fn precedence_order_is_stable() {
     assert_eq!(resolved.runtime.prompts.pack.as_str(), "classic");
     assert_eq!(resolved.runtime.prompts.mode, PromptMergeMode::Replace);
     assert_eq!(resolved.runtime.terminal.color, ColorMode::Always);
+}
+
+#[test]
+fn custom_prompts_from_config_replace_pack() {
+    let file_config = FileConfig {
+        prompts: Some(FilePromptsConfig {
+            pack: Some("focus".to_owned()),
+            mode: Some("replace".to_owned()),
+            custom: Some(vec![
+                "Stretch break.".to_owned(),
+                "Review the diff.".to_owned(),
+            ]),
+            ..FilePromptsConfig::default()
+        }),
+        ..FileConfig::default()
+    };
+
+    let resolved = resolve_config_from_parts(
+        test_paths(),
+        Some(file_config),
+        EnvOverrides::default(),
+        CliOverrides::default(),
+    )
+    .unwrap();
+    let (catalog, warnings) = resolve_prompt_catalog(&resolved.runtime.prompts);
+
+    assert!(warnings.is_empty());
+    assert_eq!(catalog.len(), 2);
+    assert_eq!(catalog.prompt_at(0), Some("Stretch break."));
+    assert_eq!(catalog.prompt_at(1), Some("Review the diff."));
+}
+
+#[test]
+fn custom_prompts_append_to_pack() {
+    let file_config = FileConfig {
+        prompts: Some(FilePromptsConfig {
+            pack: Some("hydration".to_owned()),
+            mode: Some("append".to_owned()),
+            custom: Some(vec!["Stand up checkpoint.".to_owned()]),
+            ..FilePromptsConfig::default()
+        }),
+        ..FileConfig::default()
+    };
+
+    let resolved = resolve_config_from_parts(
+        test_paths(),
+        Some(file_config),
+        EnvOverrides::default(),
+        CliOverrides::default(),
+    )
+    .unwrap();
+    let (catalog, warnings) = resolve_prompt_catalog(&resolved.runtime.prompts);
+    let pack_len = PromptCatalog::for_pack(PromptPackName::Hydration).len();
+
+    assert!(warnings.is_empty());
+    assert_eq!(catalog.len(), pack_len + 1);
+    assert_eq!(catalog.prompt_at(pack_len), Some("Stand up checkpoint."));
+}
+
+#[test]
+fn prompt_file_uses_one_non_empty_prompt_per_line() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("prompts.txt");
+    fs::write(
+        &path,
+        "First custom prompt.\n\n  Second custom prompt.  \n\t\nThird custom prompt.\n",
+    )
+    .unwrap();
+
+    let (prompts, warnings) = load_prompt_file_lines(&path);
+
+    assert!(warnings.is_empty());
+    assert_eq!(
+        prompts,
+        vec![
+            "First custom prompt.".to_owned(),
+            "Second custom prompt.".to_owned(),
+            "Third custom prompt.".to_owned(),
+        ]
+    );
+}
+
+#[test]
+fn missing_prompt_file_warns_and_uses_pack() {
+    let dir = TempDir::new().unwrap();
+    let missing = dir.path().join("missing-prompts.txt");
+    let cli = CliOverrides {
+        prompts_file: Some(missing),
+        ..CliOverrides::default()
+    };
+    let resolved =
+        resolve_config_from_parts(test_paths(), None, EnvOverrides::default(), cli).unwrap();
+    let (catalog, warnings) = resolve_prompt_catalog(&resolved.runtime.prompts);
+    let classic = PromptCatalog::for_pack(PromptPackName::Classic);
+
+    assert_eq!(catalog, classic);
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0].message.contains("prompt file"));
+    assert!(!warnings[0].message.contains("missing-prompts contents"));
+}
+
+#[test]
+fn empty_final_catalog_warns_and_uses_default_pack() {
+    let file_config = FileConfig {
+        prompts: Some(FilePromptsConfig {
+            pack: Some("focus".to_owned()),
+            mode: Some("replace".to_owned()),
+            custom: Some(vec!["".to_owned(), "   ".to_owned()]),
+            ..FilePromptsConfig::default()
+        }),
+        ..FileConfig::default()
+    };
+
+    let resolved = resolve_config_from_parts(
+        test_paths(),
+        Some(file_config),
+        EnvOverrides::default(),
+        CliOverrides::default(),
+    )
+    .unwrap();
+    let (catalog, warnings) = resolve_prompt_catalog(&resolved.runtime.prompts);
+
+    assert_eq!(catalog, PromptCatalog::for_pack(PromptPackName::Classic));
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0].message.contains("empty prompt catalog"));
+}
+
+#[test]
+fn unsafe_config_and_cli_prompt_text_fail_before_launch() {
+    let config_err = resolve_config_from_parts(
+        test_paths(),
+        Some(FileConfig {
+            prompts: Some(FilePromptsConfig {
+                custom: Some(vec!["bad\u{1b}[2J".to_owned()]),
+                ..FilePromptsConfig::default()
+            }),
+            ..FileConfig::default()
+        }),
+        EnvOverrides::default(),
+        CliOverrides::default(),
+    )
+    .unwrap_err()
+    .to_string();
+
+    assert!(config_err.contains("prompts.custom"));
+
+    let cli_err = resolve_config_from_parts(
+        test_paths(),
+        None,
+        EnvOverrides::default(),
+        CliOverrides {
+            custom_prompts: vec!["bad\roverwrite".to_owned()],
+            ..CliOverrides::default()
+        },
+    )
+    .unwrap_err()
+    .to_string();
+
+    assert!(cli_err.contains("cli.prompt"));
+}
+
+#[test]
+fn unsafe_prompt_file_lines_are_skipped_with_warning() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("prompts.txt");
+    fs::write(
+        &path,
+        "Safe prompt.\nUnsafe \u{1b}[2J prompt.\nAnother safe prompt.\n",
+    )
+    .unwrap();
+
+    let (prompts, warnings) = load_prompt_file_lines(&path);
+
+    assert_eq!(
+        prompts,
+        vec!["Safe prompt.".to_owned(), "Another safe prompt.".to_owned()]
+    );
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0].message.contains("skipped unsafe prompt line"));
 }
 
 #[test]

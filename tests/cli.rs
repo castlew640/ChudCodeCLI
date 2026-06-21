@@ -23,6 +23,10 @@ fn help_shows_phase_three_wrapper_usage() {
         .stdout(contains("--quiet-after <DURATION>"))
         .stdout(contains("--repeat-after <DURATION>"))
         .stdout(contains("--color <auto|always|never>"))
+        .stdout(contains("--prompt-pack <classic|hydration|focus>"))
+        .stdout(contains("--prompt-mode <append|replace>"))
+        .stdout(contains("--prompt <TEXT>"))
+        .stdout(contains("--prompts-file <PATH>"))
         .stdout(contains("--version"))
         .stdout(contains("drunkcodex codex -m gpt-5"))
         .stdout(contains("drunkcodex -- codex --help"))
@@ -101,6 +105,12 @@ fn help_shows_prompt_flags_before_command_argument() {
     let max_prompts = help.find("--max-prompts <COUNT>").unwrap();
     let show_config = help.find("--show-config").unwrap();
     let quiet_after = help.find("--quiet-after <DURATION>").unwrap();
+    let prompt_pack = help
+        .find("--prompt-pack <classic|hydration|focus>")
+        .unwrap();
+    let prompt_mode = help.find("--prompt-mode <append|replace>").unwrap();
+    let prompt = help.find("--prompt <TEXT>").unwrap();
+    let prompts_file = help.find("--prompts-file <PATH>").unwrap();
     let command = help.find("Arguments:").unwrap();
 
     assert!(off < command);
@@ -108,6 +118,10 @@ fn help_shows_prompt_flags_before_command_argument() {
     assert!(max_prompts < command);
     assert!(show_config < command);
     assert!(quiet_after < command);
+    assert!(prompt_pack < command);
+    assert!(prompt_mode < command);
+    assert!(prompt < command);
+    assert!(prompts_file < command);
 }
 
 #[test]
@@ -231,6 +245,135 @@ fn prompt_flags_do_not_consume_child_flags_after_command() {
         .success()
         .stdout(contains(
             "forwarded args:\narg0=\"--help\"\narg1=\"--model\"\narg2=\"gpt-5\"",
+        ));
+}
+
+#[test]
+fn prompt_personalization_flags_parse_into_cli_overrides() {
+    let parsed = parse_cli_from([
+        "drunkcodex",
+        "--prompt-pack",
+        "hydration",
+        "--prompt-mode",
+        "replace",
+        "--prompt",
+        "Stretch break.",
+        "--prompt",
+        "Review the diff.",
+        "--prompts-file",
+        "prompts.txt",
+        "codex",
+    ])
+    .unwrap();
+
+    assert_eq!(
+        parsed.cli_overrides.prompt_pack.as_deref(),
+        Some("hydration")
+    );
+    assert_eq!(parsed.cli_overrides.prompt_mode.as_deref(), Some("replace"));
+    assert_eq!(
+        parsed.cli_overrides.custom_prompts,
+        vec!["Stretch break.".to_owned(), "Review the diff.".to_owned()]
+    );
+    assert_eq!(
+        parsed.cli_overrides.prompts_file,
+        Some(Path::new("prompts.txt").to_path_buf())
+    );
+}
+
+#[test]
+fn inline_prompt_show_config_reports_resolved_prompt_count() {
+    drunkcodex()
+        .args(["--prompt", "Stretch break.", "--show-config"])
+        .assert()
+        .success()
+        .stdout(contains("DrunkCodex effective config"))
+        .stdout(contains("prompt pack: classic"))
+        .stdout(contains("prompt mode: append"))
+        .stdout(contains("prompt count: 8"));
+}
+
+#[test]
+fn prompts_file_dry_run_reports_resolved_prompt_details_and_launch_diagnostics() {
+    let dir = TempDir::new().unwrap();
+    let prompt_file = dir.path().join("prompts.txt");
+    fs::write(&prompt_file, "Stretch break.\nReview the diff.\n").unwrap();
+
+    drunkcodex()
+        .arg("--prompts-file")
+        .arg(&prompt_file)
+        .args(["--dry-run", "codex"])
+        .assert()
+        .success()
+        .stdout(contains("DrunkCodex dry run"))
+        .stdout(contains("attempted command: \"codex\""))
+        .stdout(contains("prompt pack: classic"))
+        .stdout(contains("prompt mode: append"))
+        .stdout(contains("prompt count: 9"))
+        .stdout(contains("launch: not executed (--dry-run)"));
+}
+
+#[test]
+fn missing_prompts_file_warns_and_falls_back_for_one_run() {
+    let dir = TempDir::new().unwrap();
+    let missing = dir.path().join("missing.txt");
+
+    drunkcodex()
+        .arg("--prompts-file")
+        .arg(&missing)
+        .arg("--show-config")
+        .assert()
+        .success()
+        .stderr(contains("warning: prompt file"))
+        .stdout(contains("prompt count: 7"));
+}
+
+#[test]
+fn invalid_prompt_pack_mode_and_inline_prompt_fail_before_launch() {
+    let cases = [
+        (["--prompt-pack", "party-mode"], "invalid cli.prompt_pack"),
+        (["--prompt-mode", "mergeish"], "invalid cli.prompt_mode"),
+        (["--prompt", "bad\u{1b}[2J"], "invalid cli.prompt"),
+    ];
+
+    for (args, expected_error) in cases {
+        let bin_dir = TempDir::new().unwrap();
+        let config_home = TempDir::new().unwrap();
+        let marker = config_home.path().join("launched");
+        write_marker_codex(bin_dir.path(), &marker);
+
+        drunkcodex_with_config_home(config_home.path())
+            .env("PATH", prepend_to_path(bin_dir.path()))
+            .args(args)
+            .arg("codex")
+            .assert()
+            .failure()
+            .stderr(contains(expected_error));
+
+        assert!(
+            !marker.exists(),
+            "invalid prompt args must stop before launching fake codex"
+        );
+    }
+}
+
+#[test]
+fn child_prompt_flags_after_command_are_forwarded() {
+    drunkcodex()
+        .args([
+            "--prompt",
+            "Wrapper prompt.",
+            "--dry-run",
+            "codex",
+            "--prompt",
+            "child prompt value",
+            "--prompts-file",
+            "child-file.txt",
+        ])
+        .assert()
+        .success()
+        .stdout(contains(
+            "forwarded args:\narg0=\"--prompt\"\narg1=\"child prompt value\"\narg2=\"--prompts-file\"\narg3=\"child-file.txt\"",
         ));
 }
 

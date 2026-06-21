@@ -1,7 +1,8 @@
 use std::time::{Duration, Instant};
 
 use drunkcodex::prompt::{
-    BUILT_IN_PROMPTS, PromptCatalog, PromptColor, PromptConfig, PromptTracker, render_prompt_line,
+    BUILT_IN_PROMPTS, PromptCatalog, PromptColor, PromptConfig, PromptPackName, PromptTracker,
+    render_prompt_line, validate_prompt_text,
 };
 use drunkcodex::silence::SilenceConfig;
 
@@ -89,36 +90,80 @@ fn max_prompts_caps_each_quiet_stretch_and_output_resets_state() {
 }
 
 #[test]
-fn built_in_prompts_are_short_low_pressure_drinking_game_lines() {
-    assert!((6..=8).contains(&BUILT_IN_PROMPTS.len()));
-    assert!(
-        BUILT_IN_PROMPTS
-            .iter()
-            .any(|prompt| prompt.to_ascii_lowercase().contains("take a sip"))
-    );
+fn prompt_pack_selection() {
+    let classic = PromptCatalog::for_pack(PromptPackName::Classic);
+    let hydration = PromptCatalog::for_pack(PromptPackName::Hydration);
+    let focus = PromptCatalog::for_pack(PromptPackName::Focus);
 
-    for prompt in BUILT_IN_PROMPTS {
-        assert!(prompt.len() <= 96, "{prompt:?} is too long");
-        let lower = prompt.to_ascii_lowercase();
-        assert!(!lower.contains("must"));
-        assert!(!lower.contains("chug"));
-        assert!(!lower.contains("drink now"));
-        assert!(!lower.contains("press "));
+    assert_eq!(classic.prompt_at(0), Some(BUILT_IN_PROMPTS[0]));
+    assert!(classic.len() >= 6);
+    assert!(hydration.len() >= 3);
+    assert!(focus.len() >= 3);
+    assert_ne!(hydration.prompt_at(0), classic.prompt_at(0));
+    assert_ne!(focus.prompt_at(0), classic.prompt_at(0));
+
+    for pack in [classic, hydration, focus] {
+        for index in 0..pack.len() {
+            let prompt = pack.prompt_at(index).unwrap();
+            assert!(prompt.len() <= 96, "{prompt:?} is too long");
+            let lower = prompt.to_ascii_lowercase();
+            assert!(!lower.contains("must"));
+            assert!(!lower.contains("chug"));
+            assert!(!lower.contains("drink now"));
+            assert!(!lower.contains("press "));
+        }
     }
 }
 
 #[test]
 fn prompt_catalog_rotates_deterministically_without_immediate_repeats() {
-    let catalog = PromptCatalog::new(&BUILT_IN_PROMPTS);
-    let observed: Vec<&'static str> = (0..(BUILT_IN_PROMPTS.len() * 2))
+    let catalog = PromptCatalog::for_pack(PromptPackName::Classic);
+    let observed: Vec<&str> = (0..(BUILT_IN_PROMPTS.len() * 2))
         .map(|index| catalog.prompt_at(index))
-        .collect();
+        .collect::<Option<Vec<_>>>()
+        .unwrap();
 
     assert_eq!(&observed[..BUILT_IN_PROMPTS.len()], BUILT_IN_PROMPTS);
 
     for window in observed.windows(2) {
         assert_ne!(window[0], window[1]);
     }
+}
+
+#[test]
+fn owned_catalog_rotates_deterministically() {
+    let catalog = PromptCatalog::from_prompts(vec![
+        "Stretch break.".to_owned(),
+        "Hydrate while Codex thinks.".to_owned(),
+        "Scan your diff queue.".to_owned(),
+    ]);
+    let observed: Vec<&str> = (0..6)
+        .map(|index| catalog.prompt_at(index))
+        .collect::<Option<Vec<_>>>()
+        .unwrap();
+
+    assert_eq!(
+        observed,
+        vec![
+            "Stretch break.",
+            "Hydrate while Codex thinks.",
+            "Scan your diff queue.",
+            "Stretch break.",
+            "Hydrate while Codex thinks.",
+            "Scan your diff queue.",
+        ]
+    );
+
+    for window in observed.windows(2) {
+        assert_ne!(window[0], window[1]);
+    }
+}
+
+#[test]
+fn custom_prompt_control_characters_are_rejected_or_skipped() {
+    assert!(validate_prompt_text("Stretch break.").is_ok());
+    assert!(validate_prompt_text("bad\u{1b}[2J").is_err());
+    assert!(validate_prompt_text("bad\roverwrite").is_err());
 }
 
 #[test]
