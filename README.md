@@ -5,10 +5,10 @@ DrunkCodex is a small terminal wrapper for Codex. It launches your normal
 allow it, watches child-output silence, and renders conservative silence prompts
 when Codex has been quiet.
 
-The prompt surface is intentionally small in Phase 3: built-in, low-pressure
-drinking-game copy; deterministic built-in rotation; a repeat cadence tied to the
-quiet interval; and one-run CLI controls for disabling prompts, disabling ANSI
-styling, and limiting prompt count.
+The prompt surface is configurable in Phase 4: persistent TOML defaults,
+environment overrides, one-run CLI overrides, local prompt packs, custom prompt
+lists, prompt files, effective-config inspection, and the same PTY-only prompt
+rendering boundary from earlier phases.
 
 ## Install From This Repository
 
@@ -20,7 +20,7 @@ cargo install --path .
 
 That command builds the binary from the checked-out repository and installs a
 `drunkcodex` command through Cargo. Release archives, Homebrew formulas, npm
-shims, and other package-manager installs are not active in Phase 3.
+shims, and other package-manager installs are not active yet.
 
 ## Basic Usage
 
@@ -57,12 +57,15 @@ arguments.
 ## Prompt Controls
 
 In interactive PTY mode, DrunkCodex renders conservative silence prompts after a
-quiet interval with deterministic built-in rotation. Continued silence repeats at
-the same quiet interval. When Codex output activity resumes, output activity
-resets prompt state so the next quiet stretch starts fresh.
+quiet interval with deterministic built-in rotation. By default, continued
+silence repeats at the same quiet interval. You can configure the first prompt
+delay with `quiet_after` and the continued-silence cadence with `repeat_after`.
+When Codex output activity resumes, output activity resets prompt state so the
+next quiet stretch starts fresh.
 
-Implemented prompt controls are `--off`, `--no-color`, `NO_COLOR=1`, and
-`--max-prompts`.
+Implemented prompt controls include `--off`, `--quiet-after`, `--repeat-after`,
+`--max-prompts`, `--no-color`, `--color`, `--prompt-pack`, `--prompt-mode`,
+repeatable `--prompt`, and `--prompts-file`.
 
 Codex output activity resets prompt state for the next quiet stretch.
 Fallback note: fallback and non-TTY sessions do not render prompts.
@@ -98,6 +101,142 @@ a default prompt cap.
 Built-in prompts use low-pressure drinking-game language. They are meant as
 optional terminal flavor, not instructions or pressure to drink alcohol.
 
+Choose a local built-in prompt pack:
+
+```sh
+drunkcodex --prompt-pack hydration codex
+drunkcodex --prompt-pack focus codex
+```
+
+Built-in pack names are `classic`, `hydration`, and `focus`.
+
+Use one custom prompt for a single run:
+
+```sh
+drunkcodex --prompt "Stretch break." codex
+```
+
+The inline form is `--prompt "Stretch break."`, and the flag can be repeated.
+
+Use multiple inline prompts:
+
+```sh
+drunkcodex --prompt "Stretch break." --prompt "Review the diff." codex
+```
+
+Use a prompt file for one run:
+
+```sh
+drunkcodex --prompts-file ./prompts.txt codex
+```
+
+The prompt-file form is `--prompts-file ./prompts.txt`.
+
+Prompt files are plain text with one prompt per non-empty line. Empty lines are
+ignored. Prompt text containing terminal control characters is rejected for
+config and inline CLI prompts; unsafe prompt-file lines are skipped with a
+warning.
+
+Prompt merge mode controls whether custom prompts are appended to the selected
+pack or replace it:
+
+```sh
+drunkcodex --prompt-pack focus --prompt-mode append --prompt "Stretch break." codex
+drunkcodex --prompt-mode replace --prompt "Stretch break." codex
+```
+
+No prompt packs are downloaded. There is no prompt marketplace or remote prompt
+source in v1; prompt packs are local built-ins and custom prompts come only from
+your config, CLI flags, or explicit prompt file path.
+
+## Configuration
+
+DrunkCodex reads `drunkcodex.toml` from the platform config directory resolved
+with `directories::ProjectDirs`. On Linux this is usually:
+
+```text
+~/.config/drunkcodex/drunkcodex.toml
+```
+
+If `XDG_CONFIG_HOME` is set on Linux, the file lives under:
+
+```text
+$XDG_CONFIG_HOME/drunkcodex/drunkcodex.toml
+```
+
+Use `--show-config` to print the exact path and resolved values on your machine:
+
+```sh
+drunkcodex --show-config
+```
+
+Precedence is:
+
+```text
+defaults -> config file -> environment variables -> CLI flags
+```
+
+Example grouped TOML:
+
+```toml
+[silence]
+quiet_after = "30s"
+
+[prompts]
+enabled = true
+repeat_after = "30s"
+max_prompts = 2
+pack = "hydration"
+mode = "append"
+custom = [
+  "Stretch break.",
+  "Review the diff.",
+]
+
+[terminal]
+color = "auto"
+```
+
+Duration values can be whole seconds such as `30`, or strings such as `500ms`,
+`30s`, or `2m`. `max_prompts` must be greater than zero when set. `color` must
+be `auto`, `always`, or `never`. `pack` must be `classic`, `hydration`, or
+`focus`. `mode` must be `append` or `replace`.
+
+Environment overrides sit between the config file and CLI flags:
+
+```sh
+DRUNKCODEX_QUIET_AFTER=5s drunkcodex codex
+DRUNKCODEX_REPEAT_AFTER=10s drunkcodex codex
+DRUNKCODEX_MAX_PROMPTS=2 drunkcodex codex
+DRUNKCODEX_PROMPTS_ENABLED=false drunkcodex codex
+DRUNKCODEX_PROMPT_PACK=focus drunkcodex codex
+DRUNKCODEX_PROMPT_MODE=replace drunkcodex codex
+DRUNKCODEX_COLOR=never drunkcodex codex
+NO_COLOR=1 drunkcodex codex
+```
+
+CLI flags override both config-file and environment values:
+
+```sh
+drunkcodex --quiet-after 5s --repeat-after 15s --max-prompts 2 codex
+drunkcodex --color never --prompt-pack focus --prompt-mode replace codex
+```
+
+There is no setup wizard. Edit the TOML file directly, or use CLI flags for
+one-run changes.
+
+## Effective Config Inspection
+
+`--show-config` prints resolved values only and exits without launching Codex:
+
+```sh
+drunkcodex --show-config
+```
+
+The output includes the config path, prompt rendering on/off, first silence
+interval, repeat interval, max prompt cap, prompt pack, prompt mode, effective
+prompt count, and color mode. It does not print per-setting source attribution.
+
 ## Dry Run Diagnostics
 
 Use `--dry-run` to inspect the launch contract without starting Codex:
@@ -114,8 +253,13 @@ The dry run prints:
 - current working directory
 - wrapper mode
 - prompt rendering on/off
-- prompt color mode
+- config file path
+- first silence interval
+- repeat prompt interval
 - max prompt cap
+- prompt pack and merge mode
+- effective prompt count
+- prompt color mode
 
 Normal launches do not print a DrunkCodex preamble before starting the child
 command.
@@ -156,12 +300,17 @@ Authentication remains whatever your normal `codex` command already uses.
 
 ## Smoke Checks
 
-After installing, these checks exercise the current Phase 3 surface:
+After installing, these checks exercise the current local surface:
 
 ```sh
 drunkcodex --help
 drunkcodex --version
+drunkcodex --show-config
 drunkcodex --dry-run codex --help
+drunkcodex --quiet-after 5s --repeat-after 10s --dry-run codex
+drunkcodex --prompt-pack hydration --dry-run codex
+drunkcodex --prompt "Stretch break." --show-config
+drunkcodex --prompts-file ./prompts.txt --dry-run codex
 drunkcodex --off --dry-run codex
 drunkcodex --no-color --dry-run codex
 NO_COLOR=1 drunkcodex --dry-run codex
@@ -192,21 +341,18 @@ or with Codex arguments:
 drunkcodex codex -m gpt-5
 ```
 
-## Current Limitations
+## Current Boundaries
 
-Persistent config files, prompt packs, custom prompt lists, prompt files, and effective-config inspection are Phase 4 behavior.
+These features are planned for later phases or remain out of scope:
 
-Persistent config files, prompt packs, custom prompt lists, prompt files, and
-effective-config inspection are Phase 4 behavior. They are not implemented in
-Phase 3.
-
-These features are also planned for later phases or remain out of scope:
-
-- configurable prompt catalogs
-- configurable silence intervals from a config file
 - release archives, Homebrew formulas, npm shims, or signed release packaging
 - token-usage triggers or private Codex internals
 - attaching to an already-running Codex session
+- setup wizards or automatic config-file mutation
+- remote prompt downloads or a prompt marketplace
+
+DrunkCodex does not use token-usage triggers or private Codex internals. The v1
+trigger remains observable child-output silence.
 
 ## Responsible Consumption
 
