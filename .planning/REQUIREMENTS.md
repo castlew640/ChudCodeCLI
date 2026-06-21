@@ -56,7 +56,7 @@ Requirements for the initial release. This is the polished v1 scope: reliable wr
 - [x] **CONF-01**: DrunkCodex loads defaults from a documented user config file path.
 - [x] **CONF-02**: DrunkCodex applies a documented precedence order where CLI flags override config file values.
 - [x] **CONF-03**: DrunkCodex validates config values before launching Codex and exits with actionable errors for invalid config.
-- [ ] **CONF-04**: User can inspect the resolved effective configuration without launching Codex.
+- [x] **CONF-04**: User can inspect the resolved effective configuration without launching Codex.
 - [x] **CONF-05**: User can configure prompt interval, repeat behavior, max prompts, color mode, prompt pack, and custom prompt list.
 
 ### Packaging
@@ -139,7 +139,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CONF-01 | Phase 4 | Complete |
 | CONF-02 | Phase 4 | Complete |
 | CONF-03 | Phase 4 | Complete |
-| CONF-04 | Phase 4 | Pending |
+| CONF-04 | Phase 4 | Complete |
 | CONF-05 | Phase 4 | Complete |
 | PKG-01 | Phase 5 | Pending |
 | PKG-02 | Phase 5 | Pending |

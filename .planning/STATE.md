@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 04
 current_phase_name: config-and-prompt-personalization
-status: executing
-stopped_at: Completed 04-03-PLAN.md
-last_updated: "2026-06-21T14:49:43.890Z"
+status: ready_for_verification
+stopped_at: Completed 04-04-PLAN.md
+last_updated: "2026-06-21T15:04:48.693Z"
 last_activity: 2026-06-21
-last_activity_desc: Completed 04-03 and ready for 04-04
+last_activity_desc: Completed Phase 04 Plan 04 and ready for Phase 4 verification
 progress:
   total_phases: 5
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 13
-  completed_plans: 12
-  percent: 92
+  completed_plans: 13
+  percent: 100
 ---
 
 # Project State
@@ -28,18 +28,18 @@ See: .planning/PROJECT.md (updated 2026-06-17)
 
 ## Current Position
 
-Phase: 04 (config-and-prompt-personalization) — EXECUTING
+Phase: 04 (config-and-prompt-personalization) — READY FOR VERIFICATION
 Plan: 4 of 4
-Status: 04-03 complete; ready for Wave 4 / Plan 04-04
-Last activity: 2026-06-21 — Completed 04-03 and ready for 04-04
+Status: 04-04 complete; Phase 4 ready for verification
+Last activity: 2026-06-21 — Completed Phase 04 Plan 04 and ready for Phase 4 verification
 
-Progress: [█████████░] 12/13 plans (92%)
+Progress: [██████████] 13/13 plans (100%)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 12
+- Total plans completed: 13
 - Average duration: N/A
 - Total execution time: 0.0 hours
 
@@ -61,6 +61,7 @@ Progress: [█████████░] 12/13 plans (92%)
 | Phase 03 P02 | 364 | 2 tasks | 4 files |
 | Phase 04 P01 | 720 | 3 tasks | 5 files |
 | Phase 04 P03 | 8min | 3 tasks | 7 files |
+| Phase 04 P04 | 9min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,10 @@ Recent decisions affecting current work:
 - [Phase 04]: Prompt packs remain local built-ins; no remote pack loading, marketplace behavior, or randomization was added.
 - [Phase 04]: Config and inline CLI prompt text containing control characters fails before launch; unsafe prompt-file lines are skipped with warnings.
 - [Phase 04]: Missing prompt files warn and fall back to the selected pack, while empty final catalogs warn and use the default classic pack.
+- [Phase 04]: PromptConfig separates first_after from repeat_after so quiet_after controls first PTY prompt timing and repeat_after controls continued silence.
+- [Phase 04]: run_child_with_signal_cleanup consumes resolved SilenceConfig from main while fallback remains prompt-free.
+- [Phase 04]: Fallback/non-TTY sessions continue to receive silence tracking only; prompt config remains PTY-only.
+- [Phase 04]: Phase 4 PTY UAT uses fake Codex commands in an allocated PTY so config and prompt behavior can be verified without a real Codex install.
 
 ### Pending Todos
 
@@ -102,6 +107,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-06-21T14:49:43.885Z
-Stopped at: Completed 04-03-PLAN.md
+Last session: 2026-06-21T15:04:39.848Z
+Stopped at: Completed 04-04-PLAN.md
 Resume file: None
