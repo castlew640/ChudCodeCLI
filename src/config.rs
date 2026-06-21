@@ -221,6 +221,30 @@ impl ResolvedBuilder {
     }
 }
 
+pub fn render_effective_config(config: &ResolvedConfig) -> String {
+    format!(
+        "\
+DrunkCodex effective config
+config file: {config_file}
+prompt rendering: {prompt_rendering}
+quiet after: {quiet_after}
+repeat after: {repeat_after}
+max prompts: {max_prompts}
+prompt pack: {prompt_pack}
+prompt mode: {prompt_mode}
+color: {color}
+",
+        config_file = config.paths.config_file.display(),
+        prompt_rendering = render_prompt_enabled(config.runtime.prompts.enabled),
+        quiet_after = render_duration(config.runtime.silence.quiet_after),
+        repeat_after = render_duration(config.runtime.prompts.repeat_after),
+        max_prompts = render_max_prompts(config.runtime.prompts.max_prompts),
+        prompt_pack = config.runtime.prompts.pack,
+        prompt_mode = render_prompt_mode(config.runtime.prompts.mode),
+        color = render_color_mode(config.runtime.terminal.color),
+    )
+}
+
 pub fn default_config_path() -> Result<PathBuf> {
     let project_dirs = ProjectDirs::from("dev", "CastleWr", "DrunkCodex")
         .ok_or_else(|| anyhow!("failed to resolve platform config directory"))?;
@@ -552,5 +576,40 @@ fn parse_color_mode(key: &str, value: &str) -> Result<ColorMode> {
         "always" => Ok(ColorMode::Always),
         "never" => Ok(ColorMode::Never),
         _ => bail!("invalid {key}: expected auto, always, or never"),
+    }
+}
+
+pub fn render_prompt_enabled(enabled: bool) -> &'static str {
+    if enabled { "on" } else { "off" }
+}
+
+pub fn render_duration(duration: Duration) -> String {
+    let millis = duration.as_millis();
+    if millis % 1000 == 0 {
+        format!("{}s", duration.as_secs())
+    } else {
+        format!("{millis}ms")
+    }
+}
+
+pub fn render_max_prompts(max_prompts: Option<usize>) -> String {
+    match max_prompts {
+        Some(max_prompts) => format!("{max_prompts} per quiet stretch"),
+        None => "unlimited per quiet stretch".to_owned(),
+    }
+}
+
+pub fn render_prompt_mode(mode: PromptMergeMode) -> &'static str {
+    match mode {
+        PromptMergeMode::Append => "append",
+        PromptMergeMode::Replace => "replace",
+    }
+}
+
+pub fn render_color_mode(mode: ColorMode) -> &'static str {
+    match mode {
+        ColorMode::Auto => "auto",
+        ColorMode::Always => "always",
+        ColorMode::Never => "never",
     }
 }

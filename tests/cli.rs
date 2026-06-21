@@ -57,8 +57,11 @@ fn dry_run_reports_normalized_command_args_cwd_and_mode() {
 
 #[test]
 fn delimiter_form_normalizes_like_direct_form() {
-    let direct = dry_run_output(["--dry-run", "codex", "--help"]);
-    let delimited = dry_run_output(["--dry-run", "--", "codex", "--help"]);
+    let config_home = TempDir::new().unwrap();
+    let direct =
+        dry_run_output_with_config_home(config_home.path(), ["--dry-run", "codex", "--help"]);
+    let delimited =
+        dry_run_output_with_config_home(config_home.path(), ["--dry-run", "--", "codex", "--help"]);
 
     assert_eq!(direct, delimited);
     assert!(direct.contains("attempted command: \"codex\""));
@@ -88,10 +91,7 @@ fn dry_run_reports_each_forwarded_arg_boundary() {
 
 #[test]
 fn help_shows_prompt_flags_before_command_argument() {
-    let output = drunkcodex()
-        .arg("--help")
-        .output()
-        .unwrap();
+    let output = drunkcodex().arg("--help").output().unwrap();
 
     assert!(output.status.success());
     let help = String::from_utf8(output.stdout).unwrap();
@@ -375,8 +375,11 @@ fn dry_run_without_command_still_fails() {
     assert_eq!(error.kind(), ErrorKind::MissingRequiredArgument);
 }
 
-fn dry_run_output<const N: usize>(args: [&str; N]) -> String {
-    let output = drunkcodex().args(args).output().unwrap();
+fn dry_run_output_with_config_home<const N: usize>(config_home: &Path, args: [&str; N]) -> String {
+    let output = drunkcodex_with_config_home(config_home)
+        .args(args)
+        .output()
+        .unwrap();
 
     assert!(output.status.success());
     String::from_utf8(output.stdout).unwrap()
@@ -463,7 +466,11 @@ printf launched > {}
 #[cfg(windows)]
 fn write_marker_codex(dir: &Path, marker: &Path) {
     let path = dir.join("codex.cmd");
-    fs::write(path, format!("@echo off\r\necho launched>{}\r\n", marker.display())).unwrap();
+    fs::write(
+        path,
+        format!("@echo off\r\necho launched>{}\r\n", marker.display()),
+    )
+    .unwrap();
 }
 
 fn assert_contains(haystack: &str, needle: &str) {

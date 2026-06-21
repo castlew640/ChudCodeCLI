@@ -6,7 +6,11 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 use clap::{CommandFactory, Parser, ValueHint, error::ErrorKind};
 
-use crate::prompt::{PromptColor, PromptConfig, resolve_prompt_color};
+use crate::config::{
+    CliOverrides, ColorMode, ResolvedConfig, ResolvedRuntimeConfig, render_color_mode,
+    render_duration, render_max_prompts, render_prompt_enabled, render_prompt_mode,
+};
+use crate::prompt::{PromptColor, PromptConfig};
 
 const ABOUT: &str = "DrunkCodex renders conservative silence prompts while wrapping Codex.";
 
@@ -31,8 +35,9 @@ intent. Prompt rendering can be disabled with --off, ANSI styling can be
 disabled with --no-color or NO_COLOR, and --max-prompts caps prompts per quiet
 stretch.
 
-Prompt packs, persistent config loading, custom prompt files, effective-config
-inspection, and release packaging are not active yet.";
+Persistent config loading, environment overrides, scalar CLI overrides, and
+effective-config inspection are resolved before launch. Prompt packs, custom
+prompt files, and release packaging are not active yet.";
 
 const AFTER_HELP: &str = "\
 Examples:
@@ -40,14 +45,17 @@ Examples:
   drunkcodex codex -m gpt-5
   drunkcodex -- codex --help
   drunkcodex --dry-run codex -m gpt-5
+  drunkcodex --show-config
+  drunkcodex --quiet-after 5s codex
   drunkcodex --off codex
   drunkcodex --no-color codex
   drunkcodex --max-prompts 2 codex
 
-NO_COLOR=1 also disables DrunkCodex prompt ANSI styling.
+NO_COLOR=1 also disables DrunkCodex prompt ANSI styling unless overridden by
+--color.
 
-Config path: persistent config loading is inactive in Phase 3; later phases
-will use a documented drunkcodex.toml config file.";
+Config path: DrunkCodex reads drunkcodex.toml from the platform config
+directory.";
 
 #[derive(Debug, Parser)]
 #[command(
@@ -65,6 +73,18 @@ pub struct Cli {
     #[arg(long)]
     pub dry_run: bool,
 
+    /// Print the resolved effective configuration without starting the child command.
+    #[arg(long)]
+    pub show_config: bool,
+
+    /// Override the first silence interval for this run, such as 5s, 500ms, or 1m.
+    #[arg(long, value_name = "DURATION", allow_hyphen_values = true)]
+    pub quiet_after: Option<String>,
+
+    /// Override the repeat prompt interval for this run, such as 5s, 500ms, or 1m.
+    #[arg(long, value_name = "DURATION", allow_hyphen_values = true)]
+    pub repeat_after: Option<String>,
+
     /// Disable DrunkCodex prompt rendering for this run.
     #[arg(long)]
     pub off: bool,
@@ -77,13 +97,20 @@ pub struct Cli {
     #[arg(long, value_name = "COUNT", value_parser = parse_positive_usize, allow_hyphen_values = true)]
     pub max_prompts: Option<usize>,
 
+    /// Control DrunkCodex prompt color handling for this run.
+    #[arg(
+        long,
+        value_name = "auto|always|never",
+        value_parser = ["auto", "always", "never"]
+    )]
+    pub color: Option<String>,
+
     /// Command to launch, followed by arguments to forward unchanged.
     #[arg(
         value_name = "COMMAND",
-        required = true,
         trailing_var_arg = true,
         allow_hyphen_values = true,
-        num_args = 1..,
+        num_args = 0..,
         value_hint = ValueHint::CommandWithArguments
     )]
     pub command: Vec<OsString>,
@@ -92,8 +119,9 @@ pub struct Cli {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedCli {
     pub dry_run: bool,
-    pub launch: LaunchSpec,
-    pub prompt_config: PromptConfig,
+    pub show_config: bool,
+    pub launch: Option<LaunchSpec>,
+    pub cli_overrides: CliOverrides,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,29 +159,38 @@ where
 }
 
 fn parsed_from_cli(cli: Cli) -> Result<ParsedCli, clap::Error> {
-    let launch = normalize_command_tail(cli.command)?;
-    let no_color_env = env::var("NO_COLOR").ok();
-    let prompt_config = PromptConfig {
-        enabled: !cli.off,
-        color: resolve_prompt_color(cli.no_color, no_color_env.as_deref()),
+    let launch = if cli.command.is_empty() {
+        if cli.show_config && !cli.dry_run {
+            None
+        } else {
+            return Err(missing_command_error());
+        }
+    } else {
+        Some(normalize_command_tail(cli.command)?)
+    };
+
+    let cli_overrides = CliOverrides {
+        quiet_after: cli.quiet_after,
+        repeat_after: cli.repeat_after,
         max_prompts: cli.max_prompts,
-        ..PromptConfig::default()
+        prompts_enabled: cli.off.then_some(false),
+        prompt_pack: None,
+        prompt_mode: None,
+        color: cli.no_color.then(|| "never".to_owned()).or(cli.color),
     };
 
     Ok(ParsedCli {
         dry_run: cli.dry_run,
+        show_config: cli.show_config,
         launch,
-        prompt_config,
+        cli_overrides,
     })
 }
 
 pub fn normalize_command_tail(command_tail: Vec<OsString>) -> Result<LaunchSpec, clap::Error> {
     let mut command_tail = command_tail.into_iter();
     let Some(program) = command_tail.next() else {
-        return Err(Cli::command().error(
-            ErrorKind::MissingRequiredArgument,
-            "missing command to wrap",
-        ));
+        return Err(missing_command_error());
     };
 
     Ok(LaunchSpec {
@@ -163,13 +200,29 @@ pub fn normalize_command_tail(command_tail: Vec<OsString>) -> Result<LaunchSpec,
     })
 }
 
-pub fn render_dry_run(spec: &LaunchSpec, prompt_config: &PromptConfig) -> Result<String> {
+pub fn prompt_config_from_resolved(runtime: &ResolvedRuntimeConfig) -> PromptConfig {
+    PromptConfig {
+        enabled: runtime.prompts.enabled,
+        interval: runtime.prompts.repeat_after,
+        color: match runtime.terminal.color {
+            ColorMode::Never => PromptColor::Plain,
+            ColorMode::Auto | ColorMode::Always => PromptColor::Styled,
+        },
+        max_prompts: runtime.prompts.max_prompts,
+    }
+}
+
+fn missing_command_error() -> clap::Error {
+    Cli::command().error(
+        ErrorKind::MissingRequiredArgument,
+        "missing command to wrap",
+    )
+}
+
+pub fn render_dry_run(spec: &LaunchSpec, config: &ResolvedConfig) -> Result<String> {
     let cwd = env::current_dir().context("failed to read current working directory")?;
     let resolved = resolve_for_display(&spec.program);
     let forwarded_args = render_forwarded_args(&spec.args);
-    let prompt_rendering = if prompt_config.enabled { "on" } else { "off" };
-    let prompt_color = render_prompt_color(prompt_config.color);
-    let max_prompts = render_max_prompts(prompt_config.max_prompts);
 
     Ok(format!(
         "\
@@ -179,15 +232,28 @@ resolved executable: {resolved}
 forwarded args:{forwarded_args}
 cwd: {cwd}
 wrapper mode: {mode}
+config file: {config_file}
 prompt rendering: {prompt_rendering}
-prompt color: {prompt_color}
+quiet after: {quiet_after}
+repeat after: {repeat_after}
 max prompts: {max_prompts}
+prompt pack: {prompt_pack}
+prompt mode: {prompt_mode}
+color: {color}
 launch: not executed (--dry-run)
 ",
         command = render_os_arg(&spec.program),
         resolved = resolved.display(),
         cwd = cwd.display(),
         mode = spec.mode,
+        config_file = config.paths.config_file.display(),
+        prompt_rendering = render_prompt_enabled(config.runtime.prompts.enabled),
+        quiet_after = render_duration(config.runtime.silence.quiet_after),
+        repeat_after = render_duration(config.runtime.prompts.repeat_after),
+        max_prompts = render_max_prompts(config.runtime.prompts.max_prompts),
+        prompt_pack = config.runtime.prompts.pack,
+        prompt_mode = render_prompt_mode(config.runtime.prompts.mode),
+        color = render_color_mode(config.runtime.terminal.color),
     ))
 }
 
@@ -224,18 +290,4 @@ fn parse_positive_usize(value: &str) -> Result<usize, String> {
     }
 
     Ok(parsed)
-}
-
-fn render_prompt_color(color: PromptColor) -> &'static str {
-    match color {
-        PromptColor::Styled => "styled",
-        PromptColor::Plain => "plain",
-    }
-}
-
-fn render_max_prompts(max_prompts: Option<usize>) -> String {
-    match max_prompts {
-        Some(max_prompts) => format!("{max_prompts} per quiet stretch"),
-        None => "unlimited per quiet stretch".to_owned(),
-    }
 }

@@ -1,5 +1,6 @@
 use anyhow::{Context, Result};
-use drunkcodex::cli::{parse_cli, render_dry_run};
+use drunkcodex::cli::{parse_cli, prompt_config_from_resolved, render_dry_run};
+use drunkcodex::config::{render_effective_config, resolve_config};
 use drunkcodex::runner::run_child_with_signal_cleanup;
 use drunkcodex::signals::install_signal_handler;
 
@@ -22,14 +23,28 @@ fn main() {
 
 fn try_main() -> Result<i32> {
     let parsed = parse_cli()?;
+    let config = resolve_config(parsed.cli_overrides)?;
 
-    if parsed.dry_run {
-        print!("{}", render_dry_run(&parsed.launch, &parsed.prompt_config)?);
+    for warning in &config.actions.warnings {
+        eprintln!("{warning}");
+    }
+
+    if parsed.show_config {
+        print!("{}", render_effective_config(&config));
+        println!("launch: not executed (--show-config)");
         return Ok(0);
     }
 
+    let launch = parsed.launch.as_ref().context("missing command to wrap")?;
+
+    if parsed.dry_run {
+        print!("{}", render_dry_run(launch, &config)?);
+        return Ok(0);
+    }
+
+    let prompt_config = prompt_config_from_resolved(&config.runtime);
     let signals =
         install_signal_handler().context("failed to install DrunkCodex signal handler")?;
-    let status = run_child_with_signal_cleanup(&parsed.launch, &signals, parsed.prompt_config)?;
+    let status = run_child_with_signal_cleanup(launch, &signals, prompt_config)?;
     Ok(status.code())
 }
