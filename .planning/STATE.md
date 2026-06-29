@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 5
-current_phase_name: Packaging, Trust, and Release Polish
+current_phase: 05
+current_phase_name: packaging-trust-and-release-polish
 status: executing
-stopped_at: Phase 5 context gathered
-last_updated: "2026-06-29T00:23:17.423Z"
-last_activity: 2026-06-21
-last_activity_desc: Phase 04 complete, transitioned to Phase 5
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-06-29T01:34:39.737Z"
+last_activity: 2026-06-29
+last_activity_desc: Phase 05 execution started
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 13
-  completed_plans: 13
+  total_plans: 16
+  completed_plans: 14
   percent: 80
 ---
 
@@ -24,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-17)
 
 **Core value:** When Codex goes quiet, DrunkCodex makes the wait feel playful without getting in the way of the coding session.
-**Current focus:** Phase 05 — Packaging, Trust, and Release Polish
+**Current focus:** Phase 05 — packaging-trust-and-release-polish
 
 ## Current Position
 
-Phase: 5 — Packaging, Trust, and Release Polish
-Plan: Not started
+Phase: 05 (packaging-trust-and-release-polish) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-06-21 — Phase 04 complete, transitioned to Phase 5
+Last activity: 2026-06-29 — Phase 05 execution started
 
 Progress: [██████████] 13/13 plans (100%)
 
@@ -63,6 +63,7 @@ Progress: [██████████] 13/13 plans (100%)
 | Phase 04 P01 | 720 | 3 tasks | 5 files |
 | Phase 04 P03 | 8min | 3 tasks | 7 files |
 | Phase 04 P04 | 9min | 3 tasks | 11 files |
+| Phase 05 P01 | 3min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,7 @@ Recent decisions affecting current work:
 - [Phase 04]: run_child_with_signal_cleanup consumes resolved SilenceConfig from main while fallback remains prompt-free.
 - [Phase 04]: Fallback/non-TTY sessions continue to receive silence tracking only; prompt config remains PTY-only.
 - [Phase 04]: Phase 4 PTY UAT uses fake Codex commands in an allocated PTY so config and prompt behavior can be verified without a real Codex install.
+- [Phase 05]: cargo-dist 0.32.0 release automation is pinned for Linux/macOS archives and SHA-256 checksum files; README artifact names must come from dist plan output.
 
 ### Pending Todos
 
@@ -108,6 +110,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-06-29T00:01:59.580Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-packaging-trust-and-release-polish/05-CONTEXT.md
+Last session: 2026-06-29T01:34:39.732Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: None
