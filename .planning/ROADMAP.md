@@ -146,7 +146,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can read a clear responsible consumption note that frames the drinking-game theme as optional and user-controlled.
   4. User understands from the README that DrunkCodex wraps an existing Codex command and does not ask users to paste OpenAI credentials.
 
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 **Wave 1**
 
@@ -154,7 +154,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 05-02-PLAN.md - README release install, checksum, credential, platform, and responsible-consumption documentation with regression tests.
+- [x] 05-02-PLAN.md - README release install, checksum, credential, platform, and responsible-consumption documentation with regression tests.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -171,7 +171,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 2. PTY Relay and Silence State Machine | 3/3 | Verified; security pending | - |
 | 3. Conservative Prompt Rendering | 3/3 | Complete    | 2026-06-19 |
 | 4. Config and Prompt Personalization | 4/4 | Complete    | 2026-06-21 |
-| 5. Packaging, Trust, and Release Polish | 1/3 | In Progress|  |
+| 5. Packaging, Trust, and Release Polish | 2/3 | In Progress|  |
 
 ## Coverage
 

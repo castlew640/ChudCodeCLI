@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 05
 current_phase_name: packaging-trust-and-release-polish
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-06-29T01:34:39.737Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-06-29T01:52:09.060Z"
 last_activity: 2026-06-29
-last_activity_desc: Phase 05 execution started
+last_activity_desc: Completed 05-02 README release trust docs
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 16
-  completed_plans: 14
-  percent: 80
+  completed_plans: 15
+  percent: 94
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-06-17)
 ## Current Position
 
 Phase: 05 (packaging-trust-and-release-polish) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
-Last activity: 2026-06-29 — Phase 05 execution started
+Last activity: 2026-06-29 — Completed 05-02 README release trust docs
 
-Progress: [██████████] 13/13 plans (100%)
+Progress: [█████████░] 15/16 plans (94%)
 
 ## Performance Metrics
 
@@ -64,6 +64,7 @@ Progress: [██████████] 13/13 plans (100%)
 | Phase 04 P03 | 8min | 3 tasks | 7 files |
 | Phase 04 P04 | 9min | 3 tasks | 11 files |
 | Phase 05 P01 | 3min | 3 tasks | 8 files |
+| Phase 05 P02 | 2min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,9 @@ Recent decisions affecting current work:
 - [Phase 04]: Fallback/non-TTY sessions continue to receive silence tracking only; prompt config remains PTY-only.
 - [Phase 04]: Phase 4 PTY UAT uses fake Codex commands in an allocated PTY so config and prompt behavior can be verified without a real Codex install.
 - [Phase 05]: cargo-dist 0.32.0 release automation is pinned for Linux/macOS archives and SHA-256 checksum files; README artifact names must come from dist plan output.
+- [Phase 05]: GitHub release archives with SHA-256 checksums are the primary README install path; Cargo source install remains the developer fallback.
+- [Phase 05]: README release trust copy is limited to provenance, checksums, tagged source, lockfile, and no credential handling; broad security guarantees remain blocked.
+- [Phase 05]: Windows remains not release-verified for v1; Homebrew and npm install paths remain out of scope.
 
 ### Pending Todos
 
@@ -110,6 +114,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-06-29T01:34:39.732Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-06-29T01:52:09.055Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None

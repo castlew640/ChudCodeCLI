@@ -62,9 +62,9 @@ Requirements for the initial release. This is the polished v1 scope: reliable wr
 ### Packaging
 
 - [x] **PKG-01**: The repository includes a release-ready build for an installable command-line binary.
-- [ ] **PKG-02**: The README shows install instructions, `drunkcodex codex ...` examples, config examples, and common flags.
-- [ ] **PKG-03**: The README includes a clear responsible consumption note that frames the drinking-game theme as optional and user-controlled.
-- [ ] **PKG-04**: The README states that DrunkCodex wraps an existing Codex command and does not need users to paste OpenAI credentials.
+- [x] **PKG-02**: The README shows install instructions, `drunkcodex codex ...` examples, config examples, and common flags.
+- [x] **PKG-03**: The README includes a clear responsible consumption note that frames the drinking-game theme as optional and user-controlled.
+- [x] **PKG-04**: The README states that DrunkCodex wraps an existing Codex command and does not need users to paste OpenAI credentials.
 
 ## v2 Requirements
 
@@ -142,9 +142,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CONF-04 | Phase 4 | Complete |
 | CONF-05 | Phase 4 | Complete |
 | PKG-01 | Phase 5 | Complete |
-| PKG-02 | Phase 5 | Pending |
-| PKG-03 | Phase 5 | Pending |
-| PKG-04 | Phase 5 | Pending |
+| PKG-02 | Phase 5 | Complete |
+| PKG-03 | Phase 5 | Complete |
+| PKG-04 | Phase 5 | Complete |
 
 **Coverage:**
 
