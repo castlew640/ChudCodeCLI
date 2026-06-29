@@ -10,17 +10,99 @@ environment overrides, one-run CLI overrides, local prompt packs, custom prompt
 lists, prompt files, effective-config inspection, and the same PTY-only prompt
 rendering boundary from earlier phases.
 
-## Install From This Repository
+## Install From GitHub Releases
 
-DrunkCodex is currently installed only as a local Rust crate:
+The v1 install path is the GitHub Release archive for your platform. Release
+assets are attached to tagged releases at:
+
+```text
+https://github.com/castlew640/ChudCodeCLI/releases
+```
+
+Download the archive and matching `.sha256` file for your platform:
+
+| Platform | Archive | Checksum |
+|----------|---------|----------|
+| x64 Linux | `drunkcodex-x86_64-unknown-linux-gnu.tar.xz` | `drunkcodex-x86_64-unknown-linux-gnu.tar.xz.sha256` |
+| Apple Silicon macOS | `drunkcodex-aarch64-apple-darwin.tar.xz` | `drunkcodex-aarch64-apple-darwin.tar.xz.sha256` |
+| Intel macOS | `drunkcodex-x86_64-apple-darwin.tar.xz` | `drunkcodex-x86_64-apple-darwin.tar.xz.sha256` |
+
+Then verify the checksum, unpack the archive, and put the `drunkcodex` binary on
+your `PATH`.
+
+## Verify Checksums
+
+On Linux:
+
+```sh
+sha256sum -c drunkcodex-x86_64-unknown-linux-gnu.tar.xz.sha256
+tar -xf drunkcodex-x86_64-unknown-linux-gnu.tar.xz
+```
+
+On macOS:
+
+```sh
+shasum -a 256 -c drunkcodex-aarch64-apple-darwin.tar.xz.sha256
+tar -xf drunkcodex-aarch64-apple-darwin.tar.xz
+```
+
+For Intel macOS, use the Intel archive and checksum instead:
+
+```sh
+shasum -a 256 -c drunkcodex-x86_64-apple-darwin.tar.xz.sha256
+tar -xf drunkcodex-x86_64-apple-darwin.tar.xz
+```
+
+Checksums help detect a mismatched or corrupted download. They are provenance
+evidence alongside the tagged source and generated release assets, not a broad
+security promise.
+
+## Install From Source
+
+For development, or when you want to build from the checked-out source, install
+with Cargo:
 
 ```sh
 cargo install --path .
 ```
 
-That command builds the binary from the checked-out repository and installs a
-`drunkcodex` command through Cargo. Release archives, Homebrew formulas, npm
-shims, and other package-manager installs are not active yet.
+That command builds the binary from this repository and installs a `drunkcodex`
+command through Cargo. Treat it as the source/developer fallback; release
+archives and checksums are the public install path.
+
+## Security and Credentials
+
+DrunkCodex wraps the existing `codex` command on your `PATH`. It launches Codex
+with forwarded argv values and inherits the same environment your shell already
+provides.
+
+DrunkCodex never asks for OpenAI credentials, Codex credentials, API keys, or
+session tokens. Authentication remains whatever your normal `codex` command
+already uses.
+
+## Release Provenance
+
+Release trust is based on observable provenance:
+
+- source repository: `https://github.com/castlew640/ChudCodeCLI`
+- tagged source for each GitHub Release
+- Cargo dependency graph locked by `Cargo.lock`
+- cargo-dist generated release archives and matching SHA-256 checksums
+- local smoke checks such as `drunkcodex --version`, `drunkcodex --help`,
+  `drunkcodex --show-config`, and `drunkcodex --dry-run codex --help`
+
+DrunkCodex does not add credential workflows, telemetry, remote prompt packs, or
+shell alias mutation to the release surface.
+
+## Platform Support
+
+| Surface | Status | Caveat |
+|---------|--------|--------|
+| Linux | x64 GNU Linux archive is in the first release set. | Verify with `sha256sum -c` before unpacking. |
+| macOS | Apple Silicon and Intel macOS archives are in the first release set. | Verify with `shasum -a 256 -c` before unpacking. |
+| PTY prompt rendering | Enabled when stdin, stdout, and stderr are terminals. | Prompts are written only to DrunkCodex parent-terminal output. |
+| fallback/non-TTY | fallback and non-TTY sessions do not render prompts. | The wrapper still forwards argv, cwd, environment, output, and exit status. |
+| Windows | Not included in the first release set. | Windows is not release-verified for v1. |
 
 ## Basic Usage
 
@@ -294,13 +376,9 @@ Current behavior:
   prints guidance that includes the attempted command, `PATH`, and the delimiter
   form.
 
-DrunkCodex wraps an existing Codex command. It does not ask you to paste OpenAI
-credentials, Codex credentials, API keys, or session tokens into DrunkCodex.
-Authentication remains whatever your normal `codex` command already uses.
-
 ## Smoke Checks
 
-After installing, these checks exercise the current local surface:
+After installing, these checks exercise the release surface:
 
 ```sh
 drunkcodex --help
@@ -345,17 +423,23 @@ drunkcodex codex -m gpt-5
 
 These features are planned for later phases or remain out of scope:
 
-- release archives, Homebrew formulas, npm shims, or signed release packaging
-- token-usage triggers or private Codex internals
+- package-manager installers beyond the GitHub release archives and Cargo
+  source fallback
+- live token accounting or unstable internal Codex signals
 - attaching to an already-running Codex session
 - setup wizards or automatic config-file mutation
 - remote prompt downloads or a prompt marketplace
 
-DrunkCodex does not use token-usage triggers or private Codex internals. The v1
-trigger remains observable child-output silence.
+DrunkCodex does not use live token accounting or unstable internal Codex
+signals. The v1 trigger remains observable child-output silence.
 
 ## Responsible Consumption
 
 The drinking-game theme is optional flavor. DrunkCodex does not enforce limits,
 track consumption, or decide what you drink. Use non-alcoholic drinks freely, set
 your own boundaries, and stop whenever the joke stops being useful.
+
+The controls are yours: use `--off` to disable prompts for a run, choose the
+`hydration` or `focus` packs for non-alcoholic framing, set `--max-prompts` to
+cap a quiet stretch, provide custom prompts, or use config overrides for your
+own defaults.
