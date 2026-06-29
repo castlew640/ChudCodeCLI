@@ -183,7 +183,10 @@ fn readme_documents_active_phase_four_config_and_prompt_personalization() {
     );
     assert_contains(&readme, "There is no setup wizard");
     assert_contains(&readme, "No prompt packs are downloaded");
-    assert_contains(&readme, "does not use token-usage triggers");
+    assert_contains(
+        &readme,
+        "live token accounting or unstable internal Codex signals",
+    );
     assert!(!readme.contains("effective-config inspection are Phase 4 behavior"));
     assert!(!readme.contains("They are not implemented in Phase 3"));
 }
