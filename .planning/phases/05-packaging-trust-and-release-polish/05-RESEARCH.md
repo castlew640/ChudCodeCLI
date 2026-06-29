@@ -402,22 +402,19 @@ fn readme_documents_phase_five_release_trust_surface() {
 |---|-------|---------|---------------|
 | A1 | None. | All sections | All claims were either copied from phase context, verified from repo commands, or cited from official/current docs; unresolved items are listed as open questions. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **What exact public repository URL should be written into `Cargo.toml` and README?**
+1. **RESOLVED: What exact public repository URL should be written into `Cargo.toml` and README?**
    - What we know: git remote `origin` is `git@github.com-castlew640:castlew640/ChudCodeCLI.git`. [VERIFIED: git remote -v]
-   - What's unclear: the SSH host alias does not prove the exact public HTTPS URL to publish in Cargo metadata. [VERIFIED: git remote -v]
-   - Recommendation: planner should add a human confirmation task before setting `repository = "https://github.com/..."`. [VERIFIED: cargo metadata]
+   - Resolution: Plan `05-01` Task 1 is the blocking human checkpoint for this value. Downstream tasks must not write Cargo `repository` metadata or README release links until the resume message provides the canonical public HTTPS repository URL. [VERIFIED: cargo metadata]
 
-2. **Should Phase 5 temporarily enable `pr-run-mode = "upload"` for artifact smoke testing?**
+2. **RESOLVED: Should Phase 5 temporarily enable `pr-run-mode = "upload"` for artifact smoke testing?**
    - What we know: `cargo-dist` defaults PR checks to `plan`; `upload` builds artifacts and uploads them to the PR workflow summary but is slower. [CITED: https://axodotdev.github.io/cargo-dist/book/quickstart/rust.html] [CITED: https://axodotdev.github.io/cargo-dist/book/reference/config.html]
-   - What's unclear: whether the project wants the extra CI cost during Phase 5 validation. [VERIFIED: 05-CONTEXT.md]
-   - Recommendation: use `plan` by default; enable `upload` only in a temporary validation commit or manual branch run if Linux/macOS artifact verification is otherwise hard. [CITED: https://axodotdev.github.io/cargo-dist/book/reference/config.html]
+   - Resolution: The checked-in release config uses `pr-run-mode = "plan"` by default. Linux/macOS artifact smoke evidence belongs in Plan `05-03` through the release workflow or equivalent manual validation, not by changing the default PR run mode to `upload`. [CITED: https://axodotdev.github.io/cargo-dist/book/reference/config.html] [VERIFIED: 05-CONTEXT.md]
 
-3. **How should `cargo-dist` be installed/pinned in CI after human verification?**
+3. **RESOLVED: How should `cargo-dist` be installed/pinned in CI after human verification?**
    - What we know: official docs list prebuilt installer scripts and `cargo install cargo-dist --locked`; latest observed GitHub release is `v0.32.0`. [CITED: https://axodotdev.github.io/cargo-dist/book/install.html] [CITED: https://github.com/axodotdev/cargo-dist/releases/latest]
-   - What's unclear: local registry verification failed and the GSD legitimacy seam returned `SUS` due unknown registry signals. [VERIFIED: cargo search cargo-dist --limit 3] [VERIFIED: package-legitimacy check]
-   - Recommendation: require a `checkpoint:human-verify` before installing the tool locally or accepting generated CI that fetches it. [VERIFIED: package-legitimacy check]
+   - Resolution: Plan `05-01` Task 1 is the blocking human checkpoint for the exact cargo-dist source/version. No local install or generated CI fetch behavior may be accepted before that checkpoint approves the tool source/version. [VERIFIED: cargo search cargo-dist --limit 3] [VERIFIED: package-legitimacy check]
 
 ## Environment Availability
 

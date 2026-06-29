@@ -146,7 +146,19 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can read a clear responsible consumption note that frames the drinking-game theme as optional and user-controlled.
   4. User understands from the README that DrunkCodex wraps an existing Codex command and does not ask users to paste OpenAI credentials.
 
-**Plans:** TBD
+**Plans:** 3 plans
+
+**Wave 1**
+
+- [ ] 05-01-PLAN.md - Trust-gated cargo-dist release workflow, package metadata, license, and artifact-name proof.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 05-02-PLAN.md - README release install, checksum, credential, platform, and responsible-consumption documentation with regression tests.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 05-03-PLAN.md - Linux/macOS artifact validation, final platform claims, UAT, and verification records.
 
 ## Progress
 
