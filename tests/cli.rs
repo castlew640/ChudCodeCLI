@@ -189,6 +189,66 @@ fn readme_documents_active_phase_four_config_and_prompt_personalization() {
 }
 
 #[test]
+fn readme_documents_phase_five_release_trust_surface() {
+    let readme = fs::read_to_string("README.md").unwrap();
+
+    assert_contains(&readme, "## Install From GitHub Releases");
+    assert_contains(&readme, "## Verify Checksums");
+    assert_contains(
+        &readme,
+        "drunkcodex-x86_64-unknown-linux-gnu.tar.xz",
+    );
+    assert_contains(
+        &readme,
+        "drunkcodex-x86_64-unknown-linux-gnu.tar.xz.sha256",
+    );
+    assert_contains(&readme, "drunkcodex-aarch64-apple-darwin.tar.xz");
+    assert_contains(&readme, "drunkcodex-x86_64-apple-darwin.tar.xz");
+    assert_contains(&readme, "sha256sum -c");
+    assert_contains(&readme, "shasum -a 256 -c");
+    assert_contains(&readme, "cargo install --path .");
+
+    assert_contains(&readme, "drunkcodex codex");
+    assert_contains(&readme, "drunkcodex codex -m gpt-5");
+    assert_contains(&readme, "drunkcodex -- codex --help");
+    assert_contains(&readme, "`--show-config`");
+    assert_contains(&readme, "`--dry-run`");
+    assert_contains(&readme, "`--off`");
+
+    assert_contains(&readme, "## Security and Credentials");
+    assert_contains(&readme, "OpenAI credentials");
+    assert_contains(&readme, "Codex credentials");
+    assert_contains(&readme, "API keys");
+    assert_contains(&readme, "session tokens");
+    assert_contains(&readme, "never asks");
+
+    assert_contains(&readme, "## Release Provenance");
+    assert_contains(&readme, "https://github.com/castlew640/ChudCodeCLI");
+    assert_contains(&readme, "tagged source");
+    assert_contains(&readme, "Cargo.lock");
+    assert_contains(&readme, "checksums");
+
+    assert_contains(&readme, "## Platform Support");
+    assert_contains(&readme, "| Linux |");
+    assert_contains(&readme, "| macOS |");
+    assert_contains(&readme, "| Windows |");
+    assert_contains(&readme, "not release-verified");
+    assert_contains(&readme, "PTY prompt rendering");
+    assert_contains(&readme, "fallback and non-TTY sessions do not render prompts");
+
+    assert_contains(&readme, "## Responsible Consumption");
+    assert_contains(&readme, "`hydration`");
+    assert_contains(&readme, "`focus`");
+    assert_contains(&readme, "`--max-prompts`");
+    assert_contains(&readme, "custom prompts");
+    assert_contains(&readme, "config overrides");
+
+    assert!(!readme.contains("audited"));
+    assert!(!readme.contains("malware-free"));
+    assert!(!readme.contains("guaranteed secure"));
+}
+
+#[test]
 fn off_disables_prompt_rendering_for_the_wrapper_run() {
     let parsed = parse_cli_from(["drunkcodex", "--off", "codex"]).unwrap();
 
