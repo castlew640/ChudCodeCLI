@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "A playful terminal wrapper for Codex quiet moments."
 license = "MIT"
+repository = "https://github.com/castlew640/ChudCodeCLI"
 
 [[bin]]
 name = "drunkcodex"
@@ -24,3 +25,8 @@ which = "8.0.2"
 assert_cmd = "2.2.2"
 predicates = "3.1.4"
 tempfile = "3.27.0"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
