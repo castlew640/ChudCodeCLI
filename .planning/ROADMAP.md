@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: PTY Relay and Silence State Machine** - Users can run interactive Codex through a terminal-compatible relay while DrunkCodex tracks output activity and quiet state. (completed 2026-07-01)
 - [x] **Phase 3: Conservative Prompt Rendering** - Users see bounded, non-corrupting silence prompts that stay separate from the Codex session. (completed 2026-06-19)
 - [x] **Phase 4: Config and Prompt Personalization** - Users can persist defaults, override behavior per run, inspect effective config, and customize prompts. (completed 2026-06-21)
-- [ ] **Phase 5: Packaging, Trust, and Release Polish** - Users can install, understand, and trust the v1 release without credential or safety confusion.
+- [x] **Phase 5: Packaging, Trust, and Release Polish** - Users can install, understand, and trust the v1 release without credential or safety confusion. (completed 2026-07-01)
 
 ## Phase Details
 
@@ -146,7 +146,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can read a clear responsible consumption note that frames the drinking-game theme as optional and user-controlled.
   4. User understands from the README that DrunkCodex wraps an existing Codex command and does not ask users to paste OpenAI credentials.
 
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 **Wave 1**
 
@@ -158,7 +158,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 05-03-PLAN.md - Linux/macOS artifact validation, final platform claims, UAT, and verification records.
+- [x] 05-03-PLAN.md - Linux/macOS artifact validation, final platform claims, UAT, and verification records.
 
 ## Progress
 
@@ -171,7 +171,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 2. PTY Relay and Silence State Machine | 3/3 | Complete    | 2026-07-01 |
 | 3. Conservative Prompt Rendering | 3/3 | Complete    | 2026-06-19 |
 | 4. Config and Prompt Personalization | 4/4 | Complete    | 2026-06-21 |
-| 5. Packaging, Trust, and Release Polish | 2/3 | In Progress|  |
+| 5. Packaging, Trust, and Release Polish | 3/3 | Complete   | 2026-07-01 |
 
 ## Coverage
 

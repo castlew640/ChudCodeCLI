@@ -98,8 +98,8 @@ shell alias mutation to the release surface.
 
 | Surface | Status | Caveat |
 |---------|--------|--------|
-| Linux | x64 GNU Linux archive is in the first release set. | Verify with `sha256sum -c` before unpacking. |
-| macOS | Apple Silicon and Intel macOS archives are in the first release set. | Verify with `shasum -a 256 -c` before unpacking. |
+| Linux | x64 GNU Linux archive is published in the first release set. | Verify with `sha256sum -c` before unpacking; local binary smoke testing was skipped for v0.1.0. |
+| macOS | Apple Silicon and Intel macOS archives are published in the first release set. | Verify with `shasum -a 256 -c` before unpacking; local binary smoke testing was skipped for v0.1.0. |
 | PTY prompt rendering | Enabled when stdin, stdout, and stderr are terminals. | Prompts are written only to DrunkCodex parent-terminal output. |
 | fallback/non-TTY | fallback and non-TTY sessions do not render prompts. | The wrapper still forwards argv, cwd, environment, output, and exit status. |
 | Windows | Not included in the first release set. | Windows is not release-verified for v1. |
