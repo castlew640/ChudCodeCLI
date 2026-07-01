@@ -17,25 +17,25 @@ Requirements for the initial release. This is the polished v1 scope: reliable wr
 
 ### Wrapper
 
-- [ ] **WRAP-01**: User input is forwarded to Codex during an interactive wrapped session.
-- [ ] **WRAP-02**: Codex terminal output is relayed without rewriting or buffering complete sessions before display.
+- [x] **WRAP-01**: User input is forwarded to Codex during an interactive wrapped session.
+- [x] **WRAP-02**: Codex terminal output is relayed without rewriting or buffering complete sessions before display.
 - [x] **WRAP-03**: DrunkCodex exits with the Codex child process exit code when Codex exits normally.
 - [x] **WRAP-04**: DrunkCodex forwards interrupt/termination intent so Ctrl-C does not leave an orphaned Codex process.
 - [x] **WRAP-05**: DrunkCodex preserves the current working directory and inherited environment for the wrapped Codex command.
 
 ### Terminal
 
-- [ ] **TERM-01**: Codex runs in a terminal-compatible session for normal interactive use.
-- [ ] **TERM-02**: DrunkCodex handles terminal resize events without breaking the wrapped Codex display.
-- [ ] **TERM-03**: DrunkCodex disables or downgrades prompt rendering when stdout/stderr is redirected or not attached to a TTY.
+- [x] **TERM-01**: Codex runs in a terminal-compatible session for normal interactive use.
+- [x] **TERM-02**: DrunkCodex handles terminal resize events without breaking the wrapped Codex display.
+- [x] **TERM-03**: DrunkCodex disables or downgrades prompt rendering when stdout/stderr is redirected or not attached to a TTY.
 - [x] **TERM-04**: User can disable ANSI styling with `--no-color` and DrunkCodex respects `NO_COLOR`.
 
 ### Silence
 
-- [ ] **SIL-01**: DrunkCodex detects silence based on observable Codex output activity.
-- [ ] **SIL-02**: Output on either stdout-like or stderr-like child streams resets the silence timer.
+- [x] **SIL-01**: DrunkCodex detects silence based on observable Codex output activity.
+- [x] **SIL-02**: Output on either stdout-like or stderr-like child streams resets the silence timer.
 - [x] **SIL-03**: User can configure the first silence interval through config and override it for one run with a CLI flag.
-- [ ] **SIL-04**: Silence timers stop when Codex exits or launch fails, so prompts do not appear after the child process is closed.
+- [x] **SIL-04**: Silence timers stop when Codex exits or launch fails, so prompts do not appear after the child process is closed.
 - [x] **SIL-05**: DrunkCodex can repeat prompts during continued silence using a controlled cadence.
 - [x] **SIL-06**: User can set a max prompt count for a session to prevent endless prompt spam.
 
