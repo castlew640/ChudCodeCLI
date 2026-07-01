@@ -3,30 +3,41 @@ use std::time::{Duration, Instant};
 
 use crate::silence::SilenceConfig;
 
-pub const BUILT_IN_PROMPTS: [&str; 7] = [
-    "Codex is thinking. Take a sip if you feel like it.",
+pub const BUILT_IN_PROMPTS: [&str; 12] = [
+    "Codex is thinking. Sip if the vibe says yes.",
     "Quiet spell detected. Optional sip checkpoint.",
-    "No output yet. Tiny victory sip?",
-    "The cursor is marinating. Take a sip at your own pace.",
+    "No output yet. Tiny celebration sip?",
+    "The cursor is marinating. Sip at your own pace.",
     "Still brewing. Hydrate, sip, or just judge the spinner.",
     "Codex went contemplative. Casual sip moment.",
     "Silence streak continues. Sip-sized intermission.",
+    "The terminal is holding its breath. You can just breathe.",
+    "Codex is buffering its genius face. Optional tiny sip.",
+    "No new bytes. Time for a very unserious checkpoint.",
+    "The plan is simmering. Sip, stretch, or simply observe.",
+    "Codex has entered dramatic pause mode. Your move is optional.",
 ];
 
-const HYDRATION_PROMPTS: [&str; 5] = [
+const HYDRATION_PROMPTS: [&str; 8] = [
     "Quiet stretch. Water checkpoint if you want one.",
     "Codex is thinking. Tiny hydration intermission.",
     "No output yet. Give your shoulders a reset.",
     "Still quiet. Sip water, coffee, or whatever helps.",
     "Contemplation mode. Breathe, blink, hydrate.",
+    "The cursor is parked. Water is a valid side quest.",
+    "No new bytes. Tiny posture and hydration audit.",
+    "Codex is mulling it over. Your water bottle gets a cameo.",
 ];
 
-const FOCUS_PROMPTS: [&str; 5] = [
+const FOCUS_PROMPTS: [&str; 8] = [
     "Quiet stretch. Review the next small step.",
     "Codex is thinking. Scan your diff queue.",
     "No output yet. Name the next commit in your head.",
     "Still quiet. Check whether the failing test is obvious.",
     "Contemplation mode. Keep the context warm.",
+    "The terminal paused. Re-read the TODO you meant to fix.",
+    "No output yet. Pick the next assertion you trust.",
+    "Codex is away at the chalkboard. Keep one eye on the goal.",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -323,11 +334,17 @@ impl Drop for PromptSession {
 }
 
 pub fn render_prompt_line(prompt: &str, color: PromptColor) -> String {
+    let label = "drunkcodex";
+    let content_width = prompt.chars().count().max(label.chars().count());
+    let border = "-".repeat(content_width + 2);
+
     match color {
-        PromptColor::Styled => {
-            format!("\r\n  \x1b[2m[drunkcodex]\x1b[0m \x1b[36m< {prompt} >\x1b[0m\r\n")
-        }
-        PromptColor::Plain => format!("\r\n  [drunkcodex] < {prompt} >\r\n"),
+        PromptColor::Styled => format!(
+            "\r\n  \x1b[2m+{border}+\x1b[0m\r\n  \x1b[2m|\x1b[0m \x1b[36m{label:<content_width$}\x1b[0m \x1b[2m|\x1b[0m\r\n  \x1b[2m|\x1b[0m {prompt:<content_width$} \x1b[2m|\x1b[0m\r\n  \x1b[2m+{border}+\x1b[0m\r\n"
+        ),
+        PromptColor::Plain => format!(
+            "\r\n  +{border}+\r\n  | {label:<content_width$} |\r\n  | {prompt:<content_width$} |\r\n  +{border}+\r\n"
+        ),
     }
 }
 

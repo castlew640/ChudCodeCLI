@@ -145,6 +145,8 @@ fn readme_documents_active_phase_three_prompt_contract() {
     let readme = fs::read_to_string("README.md").unwrap();
 
     assert_contains(&readme, "renders conservative silence prompts");
+    assert_contains(&readme, "popup-style terminal bubbles");
+    assert_contains(&readme, "expanded local prompt variety");
     assert_contains(&readme, "`--off`");
     assert_contains(&readme, "`--no-color`");
     assert_contains(&readme, "`NO_COLOR=1`");
@@ -174,6 +176,7 @@ fn readme_documents_active_phase_four_config_and_prompt_personalization() {
     );
     assert_contains(&readme, "`--show-config`");
     assert_contains(&readme, "`classic`, `hydration`, and `focus`");
+    assert_contains(&readme, "deterministic built-in rotation");
     assert_contains(&readme, "`--prompt \"Stretch break.\"`");
     assert_contains(&readme, "`--prompts-file ./prompts.txt`");
     assert_contains(&readme, "one prompt per non-empty line");
@@ -231,6 +234,7 @@ fn readme_documents_phase_five_release_trust_surface() {
     assert_contains(&readme, "| Windows |");
     assert_contains(&readme, "not release-verified");
     assert_contains(&readme, "PTY prompt rendering");
+    assert_contains(&readme, "popup-style terminal bubbles");
     assert_contains(
         &readme,
         "fallback and non-TTY sessions do not render prompts",
@@ -366,7 +370,7 @@ fn inline_prompt_show_config_reports_resolved_prompt_count() {
         .stdout(contains("DrunkCodex effective config"))
         .stdout(contains("prompt pack: classic"))
         .stdout(contains("prompt mode: append"))
-        .stdout(contains("prompt count: 8"));
+        .stdout(contains("prompt count: 13"));
 }
 
 #[test]
@@ -385,7 +389,7 @@ fn prompts_file_dry_run_reports_resolved_prompt_details_and_launch_diagnostics()
         .stdout(contains("attempted command: \"codex\""))
         .stdout(contains("prompt pack: classic"))
         .stdout(contains("prompt mode: append"))
-        .stdout(contains("prompt count: 9"))
+        .stdout(contains("prompt count: 14"))
         .stdout(contains("launch: not executed (--dry-run)"));
 }
 
@@ -401,7 +405,7 @@ fn missing_prompts_file_warns_and_falls_back_for_one_run() {
         .assert()
         .success()
         .stderr(contains("warning: prompt file"))
-        .stdout(contains("prompt count: 7"));
+        .stdout(contains("prompt count: 12"));
 }
 
 #[test]

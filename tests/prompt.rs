@@ -1,8 +1,9 @@
+use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use drunkcodex::prompt::{
-    BUILT_IN_PROMPTS, PromptCatalog, PromptColor, PromptConfig, PromptPackName, PromptTracker,
-    render_prompt_line, validate_prompt_text,
+    render_prompt_line, validate_prompt_text, PromptCatalog, PromptColor, PromptConfig,
+    PromptPackName, PromptTracker, BUILT_IN_PROMPTS,
 };
 use drunkcodex::silence::SilenceConfig;
 
@@ -121,21 +122,55 @@ fn prompt_pack_selection() {
     let focus = PromptCatalog::for_pack(PromptPackName::Focus);
 
     assert_eq!(classic.prompt_at(0), Some(BUILT_IN_PROMPTS[0]));
-    assert!(classic.len() >= 6);
-    assert!(hydration.len() >= 3);
-    assert!(focus.len() >= 3);
+    assert_eq!(classic.len(), BUILT_IN_PROMPTS.len());
     assert_ne!(hydration.prompt_at(0), classic.prompt_at(0));
     assert_ne!(focus.prompt_at(0), classic.prompt_at(0));
 
-    for pack in [classic, hydration, focus] {
+    for (pack_name, pack, minimum_count) in [
+        (PromptPackName::Classic, classic, 12),
+        (PromptPackName::Hydration, hydration, 8),
+        (PromptPackName::Focus, focus, 8),
+    ] {
+        assert!(
+            pack.len() >= minimum_count,
+            "{} prompt pack should keep enough local variety",
+            pack_name.as_str()
+        );
+
+        let mut unique = HashSet::new();
         for index in 0..pack.len() {
             let prompt = pack.prompt_at(index).unwrap();
-            assert!(prompt.len() <= 96, "{prompt:?} is too long");
+            assert!(
+                unique.insert(prompt),
+                "{} prompt pack repeats {prompt:?}",
+                pack_name.as_str()
+            );
+            assert!(
+                prompt.len() <= 96,
+                "{} prompt {prompt:?} is too long",
+                pack_name.as_str()
+            );
+            assert!(
+                !prompt.chars().any(char::is_control),
+                "{} prompt {prompt:?} contains control characters",
+                pack_name.as_str()
+            );
             let lower = prompt.to_ascii_lowercase();
-            assert!(!lower.contains("must"));
-            assert!(!lower.contains("chug"));
-            assert!(!lower.contains("drink now"));
-            assert!(!lower.contains("press "));
+            for pressure_phrase in [
+                "must",
+                "chug",
+                "drink now",
+                "keep drinking",
+                "finish your",
+                "no excuses",
+                "press ",
+            ] {
+                assert!(
+                    !lower.contains(pressure_phrase),
+                    "{} prompt {prompt:?} contains pressure phrase {pressure_phrase:?}",
+                    pack_name.as_str()
+                );
+            }
         }
     }
 }
@@ -213,7 +248,7 @@ fn plain_prompt_rendering_uses_indented_bubble_and_no_escape_bytes() {
 
     assert_eq!(
         rendered,
-        "\r\n  [drunkcodex] < take a sip while Codex thinks >\r\n"
+        "\r\n  +-------------------------------+\r\n  | drunkcodex                    |\r\n  | take a sip while Codex thinks |\r\n  +-------------------------------+\r\n"
     );
     assert!(!rendered.as_bytes().contains(&0x1b));
 }
@@ -223,8 +258,10 @@ fn styled_prompt_rendering_uses_indented_bubble_and_crlf_framing() {
     let rendered = render_prompt_line("take a sip while Codex thinks", PromptColor::Styled);
 
     assert!(rendered.starts_with("\r\n  "));
-    assert!(rendered.contains("[drunkcodex]"));
-    assert!(rendered.contains("< take a sip while Codex thinks >"));
+    assert!(rendered.contains("drunkcodex"));
+    assert!(rendered.contains("+-------------------------------+"));
+    assert!(rendered.contains("|"));
+    assert!(rendered.contains("take a sip while Codex thinks"));
     assert!(rendered.ends_with("\r\n"));
     assert!(rendered.as_bytes().contains(&0x1b));
 }

@@ -100,7 +100,7 @@ shell alias mutation to the release surface.
 |---------|--------|--------|
 | Linux | x64 GNU Linux archive is published in the first release set. | Verify with `sha256sum -c` before unpacking; local binary smoke testing was skipped for v0.1.0. |
 | macOS | Apple Silicon and Intel macOS archives are published in the first release set. | Verify with `shasum -a 256 -c` before unpacking; local binary smoke testing was skipped for v0.1.0. |
-| PTY prompt rendering | Enabled when stdin, stdout, and stderr are terminals. | Prompts render as compact companion bubbles written only to DrunkCodex parent-terminal output. |
+| PTY prompt rendering | Enabled when stdin, stdout, and stderr are terminals. | Prompts render as popup-style terminal bubbles written only to DrunkCodex parent-terminal output. |
 | fallback/non-TTY | fallback and non-TTY sessions do not render prompts. | The wrapper still forwards argv, cwd, environment, output, and exit status. |
 | Windows | Not included in the first release set. | Windows is not release-verified for v1. |
 
@@ -139,11 +139,14 @@ arguments.
 ## Prompt Controls
 
 In interactive PTY mode, DrunkCodex renders conservative silence prompts as
-compact companion bubbles after a quiet interval with deterministic built-in rotation.
-By default, continued silence repeats at the same quiet interval. You can configure
-the first prompt delay with `quiet_after` and the continued-silence cadence with
-`repeat_after`. When Codex output activity resumes, output activity resets prompt
-state so the next quiet stretch starts fresh.
+popup-style terminal bubbles after a quiet interval. The built-in catalog has
+expanded local prompt variety with deterministic built-in rotation: `classic`
+keeps optional drinking-game jokes, while `hydration` and `focus` keep
+non-alcoholic framing. By default, continued silence repeats at the same quiet interval.
+You can configure the first prompt delay with `quiet_after` and the
+continued-silence cadence with `repeat_after`. When Codex output activity
+resumes, output activity resets prompt state so the next quiet stretch starts
+fresh.
 
 Implemented prompt controls include `--off`, `--quiet-after`, `--repeat-after`,
 `--max-prompts`, `--no-color`, `--color`, `--prompt-pack`, `--prompt-mode`,
