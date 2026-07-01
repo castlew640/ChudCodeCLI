@@ -2,9 +2,9 @@
 
 ## What This Is
 
-DrunkCodex is a small command-line companion that turns waiting for Codex into a drinking-game-style terminal experience. It runs as a wrapper command around Codex, watches the terminal stream, and prints "take a sip" style prompts when Codex has been quiet for a configurable interval.
+DrunkCodex is a small command-line companion that turns waiting for Codex into a configurable drinking-game-style terminal experience. It runs as a wrapper command around Codex, keeps interactive sessions in a PTY when appropriate, watches observable child-output silence, and prints bounded prompts when Codex has been quiet for a configurable interval.
 
-The first version is for the developer running Codex locally. It should feel lightweight, funny, and easy to install without changing how the user normally launches Codex.
+The first version is for the developer running Codex locally. It is release-packaged for GitHub archives, keeps credential handling with the normal `codex` command, and remains easy to disable or tune without changing how the user normally launches Codex.
 
 ## Core Value
 
@@ -20,11 +20,13 @@ When Codex goes quiet, DrunkCodex makes the wait feel playful without getting in
 - Watch Codex stdout/stderr and detect silence after a configurable interval. - Phase 2
 - Print terminal overlay prompts during silence without corrupting Codex output. - Phase 3
 - Escalate or vary prompts over continued silence. - Phase 3
+- Support funny built-in one-liners and user-configurable prompt lists. - Phase 4
+- Support config file defaults plus CLI flag overrides. - Phase 4
+- Publish GitHub release archives with checksums and factual trust/credential docs. - Phase 5
 
 ### Active
 
-- [ ] Support funny built-in one-liners and user-configurable prompt lists.
-- [ ] Support config file defaults plus CLI flag overrides.
+None for v1.0. Future work starts in the next milestone.
 
 ### Out of Scope
 
@@ -42,6 +44,8 @@ The trigger should be practical rather than overfit to internal Codex data. Toke
 
 The experience should not require users to learn a separate workflow. The main path is a wrapper command such as `drunkcodex codex ...`, where DrunkCodex forwards arguments to Codex, monitors output, and injects prompts during quiet intervals.
 
+v1.0 shipped as a Rust CLI with transparent wrapper behavior, PTY-backed relay, silence-triggered prompt rendering, config and prompt personalization, README trust docs, and cargo-dist GitHub release archives. Linux/macOS release assets are published for v0.1.0; local binary smoke testing was intentionally skipped and documented.
+
 ## Constraints
 
 - **Interface**: Terminal-first CLI wrapper - the chosen v1 surface is terminal output, not desktop or editor UI.
@@ -56,9 +60,9 @@ The experience should not require users to learn a separate workflow. The main p
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Build a wrapper command around Codex | Lets DrunkCodex observe terminal output without modifying Codex itself | Phase 1 validated transparent launch, argv forwarding, cwd/env inheritance, exit-code preservation, and cleanup |
-| Use terminal overlay prompts for v1 | Matches the user's preferred surface and keeps implementation small | - Pending |
-| Trigger on output silence | More reliable for v1 than token usage or internal agent-dispatch events | - Pending |
-| Provide config file defaults with CLI overrides | Supports personalized prompt lists while keeping one-off runs ergonomic | - Pending |
+| Use terminal overlay prompts for v1 | Matches the user's preferred surface and keeps implementation small | Phase 3 delivered parent-terminal prompt rendering |
+| Trigger on output silence | More reliable for v1 than token usage or internal agent-dispatch events | Phase 2/3 delivered output-driven silence and prompt reset behavior |
+| Provide config file defaults with CLI overrides | Supports personalized prompt lists while keeping one-off runs ergonomic | Phase 4 delivered config file, env, and CLI precedence |
 | Document responsible consumption instead of enforcing app guardrails | Keeps v1 silly and configurable while acknowledging the drinking-game framing | Phase 1 README includes the note; runtime limits remain out of scope |
 | Keep child command and args separate | Avoids shell-joining and preserves exact forwarded argv | Phase 1 implemented `LaunchSpec` and argv-based child spawning |
 | Keep signal handlers state-only | Prevents child mutation inside the signal handler and leaves cleanup to runner-owned code | Phase 1 implemented `SignalState` with bounded child cleanup |
@@ -66,6 +70,7 @@ The experience should not require users to learn a separate workflow. The main p
 | Keep silence tracking internal before prompt rendering | Lets the state machine be tested without risking terminal corruption | Phase 2 UAT and automated tests passed; Phase 3 prompt rendering now uses serialized parent-terminal output |
 | Render prompts only through DrunkCodex parent-terminal output | Prevents prompt text from entering Codex stdin or the child PTY stream | Phase 3 verification and security review passed |
 | Frame prompt lines with CRLF in PTY raw mode | Keeps prompts and resumed child output line-safe while raw mode is enabled | Phase 3 code review fix, tests, and PTY smoke passed |
+| Keep release trust factual | Avoids broad security promises while giving users provenance, checksums, and no-credential boundaries | Phase 5 README and release validation records shipped with conservative platform caveats |
 
 ## Evolution
 
@@ -85,4 +90,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-19 after Phase 3 verification and security review*
+*Last updated: 2026-07-01 after v1.0 milestone completion*
