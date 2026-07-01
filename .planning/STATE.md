@@ -5,9 +5,9 @@ milestone_name: milestone
 current_phase: 0
 status: Awaiting next milestone
 stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-07-01T17:10:30.169Z"
+last_updated: "2026-07-01T17:36:21.336Z"
 last_activity: 2026-07-01
-last_activity_desc: Milestone v1.0 completed and archived
+last_activity_desc: "Completed quick task 260701-ita: improve sip prompt placement"
 progress:
   total_phases: 5
   completed_phases: 5
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-06-17)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-07-01 — Milestone v1.0 completed and archived
+Last activity: 2026-07-01 — Completed quick task 260701-ita: improve sip prompt placement
 
 ## Performance Metrics
 
@@ -102,6 +102,12 @@ None.
 ### Blockers/Concerns
 
 - Phase 04 Plan 01 post-wave build/test gates passed using Rustup plus a local Zig linker shim under `/tmp`; durable local verification still benefits from installing Ubuntu `build-essential` or an equivalent linker.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260701-ita | Improve sip prompt placement | 2026-07-01 | 610953f | [260701-ita-we-need-to-improve-where-the-actual-take](./quick/260701-ita-we-need-to-improve-where-the-actual-take/) |
 
 ## Deferred Items
 
