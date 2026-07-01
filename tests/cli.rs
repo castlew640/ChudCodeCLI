@@ -17,13 +17,13 @@ fn help_shows_phase_three_wrapper_usage() {
         .success()
         .stdout(contains("wrapping Codex in a PTY"))
         .stdout(contains("PTY-backed interactive relay"))
-        .stdout(contains("renders conservative silence prompts"))
+        .stdout(contains("renders playful silence prompts"))
         .stdout(contains("--dry-run"))
         .stdout(contains("--show-config"))
         .stdout(contains("--quiet-after <DURATION>"))
         .stdout(contains("--repeat-after <DURATION>"))
         .stdout(contains("--color <auto|always|never>"))
-        .stdout(contains("--prompt-pack <classic|hydration|focus>"))
+        .stdout(contains("--prompt-pack <drinking|hydration|focus>"))
         .stdout(contains("--prompt-mode <append|replace>"))
         .stdout(contains("--prompt <TEXT>"))
         .stdout(contains("--prompts-file <PATH>"))
@@ -106,7 +106,7 @@ fn help_shows_prompt_flags_before_command_argument() {
     let show_config = help.find("--show-config").unwrap();
     let quiet_after = help.find("--quiet-after <DURATION>").unwrap();
     let prompt_pack = help
-        .find("--prompt-pack <classic|hydration|focus>")
+        .find("--prompt-pack <drinking|hydration|focus>")
         .unwrap();
     let prompt_mode = help.find("--prompt-mode <append|replace>").unwrap();
     let prompt = help.find("--prompt <TEXT>").unwrap();
@@ -130,7 +130,7 @@ fn help_describes_active_phase_three_prompt_rendering() {
         .arg("--help")
         .assert()
         .success()
-        .stdout(contains("renders conservative silence prompts"))
+        .stdout(contains("renders playful silence prompts"))
         .stdout(contains("interactive PTY mode"))
         .stdout(contains("NO_COLOR"))
         .stdout(contains("drunkcodex --off codex"))
@@ -144,7 +144,7 @@ fn help_describes_active_phase_three_prompt_rendering() {
 fn readme_documents_active_phase_three_prompt_contract() {
     let readme = fs::read_to_string("README.md").unwrap();
 
-    assert_contains(&readme, "renders conservative silence prompts");
+    assert_contains(&readme, "renders playful silence prompts");
     assert_contains(&readme, "popup-style terminal bubbles");
     assert_contains(&readme, "expanded local prompt variety");
     assert_contains(&readme, "`--off`");
@@ -154,7 +154,7 @@ fn readme_documents_active_phase_three_prompt_contract() {
     assert_contains(&readme, "same quiet interval");
     assert_contains(&readme, "output activity resets prompt state");
     assert_contains(&readme, "deterministic built-in rotation");
-    assert_contains(&readme, "low-pressure drinking-game");
+    assert_contains(&readme, "default `drinking` pack");
     assert_contains(
         &readme,
         "fallback and non-TTY sessions do not render prompts",
@@ -175,7 +175,8 @@ fn readme_documents_active_phase_four_config_and_prompt_personalization() {
         "defaults -> config file -> environment variables -> CLI flags",
     );
     assert_contains(&readme, "`--show-config`");
-    assert_contains(&readme, "`classic`, `hydration`, and `focus`");
+    assert_contains(&readme, "`drinking`, `hydration`, and `focus`");
+    assert_contains(&readme, "legacy alias for `drinking`");
     assert_contains(&readme, "deterministic built-in rotation");
     assert_contains(&readme, "`--prompt \"Stretch break.\"`");
     assert_contains(&readme, "`--prompts-file ./prompts.txt`");
@@ -368,7 +369,7 @@ fn inline_prompt_show_config_reports_resolved_prompt_count() {
         .assert()
         .success()
         .stdout(contains("DrunkCodex effective config"))
-        .stdout(contains("prompt pack: classic"))
+        .stdout(contains("prompt pack: drinking"))
         .stdout(contains("prompt mode: append"))
         .stdout(contains("prompt count: 13"));
 }
@@ -387,7 +388,7 @@ fn prompts_file_dry_run_reports_resolved_prompt_details_and_launch_diagnostics()
         .success()
         .stdout(contains("DrunkCodex dry run"))
         .stdout(contains("attempted command: \"codex\""))
-        .stdout(contains("prompt pack: classic"))
+        .stdout(contains("prompt pack: drinking"))
         .stdout(contains("prompt mode: append"))
         .stdout(contains("prompt count: 14"))
         .stdout(contains("launch: not executed (--dry-run)"));
@@ -483,7 +484,7 @@ fn show_config_prints_values_only() {
         .stdout(contains("quiet after: 30s"))
         .stdout(contains("repeat after: 30s"))
         .stdout(contains("max prompts: unlimited per quiet stretch"))
-        .stdout(contains("prompt pack: classic"))
+        .stdout(contains("prompt pack: drinking"))
         .stdout(contains("prompt mode: append"))
         .stdout(contains("color: auto"))
         .stdout(contains("source:").not())

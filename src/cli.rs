@@ -13,14 +13,14 @@ use crate::config::{
 };
 use crate::prompt::{PromptColor, PromptConfig};
 
-const ABOUT: &str = "DrunkCodex renders conservative silence prompts while wrapping Codex.";
+const ABOUT: &str = "DrunkCodex renders playful silence prompts while wrapping Codex.";
 
 const LONG_ABOUT: &str = "\
-DrunkCodex renders conservative silence prompts while wrapping Codex in a PTY
+DrunkCodex renders playful silence prompts while wrapping Codex in a PTY
 relay.
 
 DrunkCodex launches Codex normally, watches child-output silence, and prints
-low-pressure drinking-game prompts during quiet stretches in interactive PTY
+playful drinking-game prompts during quiet stretches in interactive PTY
 mode.
 
 When stdin, stdout, and stderr are terminals, it runs the wrapped command in a
@@ -49,6 +49,7 @@ Examples:
   drunkcodex --dry-run codex -m gpt-5
   drunkcodex --show-config
   drunkcodex --quiet-after 5s codex
+  drunkcodex --prompt-pack drinking codex
   drunkcodex --prompt-pack hydration codex
   drunkcodex --prompt \"Stretch break.\" --show-config
   drunkcodex --prompts-file ./prompts.txt --dry-run codex
@@ -111,7 +112,7 @@ pub struct Cli {
     pub color: Option<String>,
 
     /// Select the built-in prompt pack for this run.
-    #[arg(long, value_name = "classic|hydration|focus")]
+    #[arg(long, value_name = "drinking|hydration|focus")]
     pub prompt_pack: Option<String>,
 
     /// Append custom prompts to the selected pack or replace it.

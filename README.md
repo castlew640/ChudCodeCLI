@@ -2,7 +2,7 @@
 
 DrunkCodex is a small terminal wrapper for Codex. It launches your normal
 `codex` command, keeps the interactive session in a PTY when terminal handles
-allow it, watches child-output silence, and renders conservative silence prompts
+allow it, watches child-output silence, and renders playful silence prompts
 when Codex has been quiet.
 
 The prompt surface is configurable in Phase 4: persistent TOML defaults,
@@ -138,11 +138,12 @@ arguments.
 
 ## Prompt Controls
 
-In interactive PTY mode, DrunkCodex renders conservative silence prompts as
+In interactive PTY mode, DrunkCodex renders playful silence prompts as
 popup-style terminal bubbles after a quiet interval. The built-in catalog has
-expanded local prompt variety with deterministic built-in rotation: `classic`
-keeps optional drinking-game jokes, while `hydration` and `focus` keep
-non-alcoholic framing. By default, continued silence repeats at the same quiet interval.
+expanded local prompt variety with deterministic built-in rotation: `drinking`
+keeps the rowdy drinking-game jokes, while `hydration` and `focus` keep
+non-alcoholic framing. `classic` remains accepted as a legacy alias for
+`drinking`. By default, continued silence repeats at the same quiet interval.
 You can configure the first prompt delay with `quiet_after` and the
 continued-silence cadence with `repeat_after`. When Codex output activity
 resumes, output activity resets prompt state so the next quiet stretch starts
@@ -183,17 +184,20 @@ drunkcodex --max-prompts 2 codex
 resets for the next quiet stretch. Without `--max-prompts`, Phase 3 does not set
 a default prompt cap.
 
-Built-in prompts use low-pressure drinking-game language. They are meant as
-optional terminal flavor, not instructions or pressure to drink alcohol.
+The default `drinking` pack is terminal flavor for the drinking-game premise,
+not an instruction or pressure to drink alcohol. Use `hydration`, `focus`, or
+custom prompts when you want a different framing.
 
 Choose a local built-in prompt pack:
 
 ```sh
+drunkcodex --prompt-pack drinking codex
 drunkcodex --prompt-pack hydration codex
 drunkcodex --prompt-pack focus codex
 ```
 
-Built-in pack names are `classic`, `hydration`, and `focus`.
+Built-in pack names are `drinking`, `hydration`, and `focus`; `classic` is
+accepted as a legacy alias for `drinking`.
 
 Use one custom prompt for a single run:
 
@@ -284,8 +288,9 @@ color = "auto"
 
 Duration values can be whole seconds such as `30`, or strings such as `500ms`,
 `30s`, or `2m`. `max_prompts` must be greater than zero when set. `color` must
-be `auto`, `always`, or `never`. `pack` must be `classic`, `hydration`, or
-`focus`. `mode` must be `append` or `replace`.
+be `auto`, `always`, or `never`. `pack` must be `drinking`, `hydration`, or
+`focus`; `classic` is still accepted as a legacy alias. `mode` must be `append`
+or `replace`.
 
 Environment overrides sit between the config file and CLI flags:
 

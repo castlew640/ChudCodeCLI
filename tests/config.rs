@@ -101,7 +101,7 @@ fn precedence_order_is_stable() {
         Duration::from_secs(45)
     );
     assert_eq!(resolved.runtime.prompts.max_prompts, Some(4));
-    assert_eq!(resolved.runtime.prompts.pack.as_str(), "classic");
+    assert_eq!(resolved.runtime.prompts.pack.as_str(), "drinking");
     assert_eq!(resolved.runtime.prompts.mode, PromptMergeMode::Replace);
     assert_eq!(resolved.runtime.terminal.color, ColorMode::Always);
 }
@@ -197,9 +197,9 @@ fn missing_prompt_file_warns_and_uses_pack() {
     let resolved =
         resolve_config_from_parts(test_paths(), None, EnvOverrides::default(), cli).unwrap();
     let (catalog, warnings) = resolve_prompt_catalog(&resolved.runtime.prompts);
-    let classic = PromptCatalog::for_pack(PromptPackName::Classic);
+    let drinking = PromptCatalog::for_pack(PromptPackName::Drinking);
 
-    assert_eq!(catalog, classic);
+    assert_eq!(catalog, drinking);
     assert_eq!(warnings.len(), 1);
     assert!(warnings[0].message.contains("prompt file"));
     assert!(!warnings[0].message.contains("missing-prompts contents"));
@@ -226,7 +226,7 @@ fn empty_final_catalog_warns_and_uses_default_pack() {
     .unwrap();
     let (catalog, warnings) = resolve_prompt_catalog(&resolved.runtime.prompts);
 
-    assert_eq!(catalog, PromptCatalog::for_pack(PromptPackName::Classic));
+    assert_eq!(catalog, PromptCatalog::for_pack(PromptPackName::Drinking));
     assert_eq!(warnings.len(), 1);
     assert!(warnings[0].message.contains("empty prompt catalog"));
 }

@@ -13,7 +13,7 @@ use crate::silence::SilenceConfig;
 
 const CONFIG_FILE_NAME: &str = "drunkcodex.toml";
 const DEFAULT_REPEAT_AFTER: Duration = Duration::from_secs(30);
-const DEFAULT_PROMPT_PACK: PromptPackName = PromptPackName::Classic;
+const DEFAULT_PROMPT_PACK: PromptPackName = PromptPackName::Drinking;
 const DEFAULT_PROMPT_MODE: PromptMergeMode = PromptMergeMode::Append;
 
 const ALLOWED_TOP_LEVEL_KEYS: &[&str] = &["silence", "prompts", "terminal"];
@@ -311,9 +311,9 @@ pub fn resolve_prompt_catalog(
 
     if prompts.is_empty() {
         warnings.push(ConfigWarning::new(
-            "warning: empty prompt catalog; using default classic prompt pack",
+            "warning: empty prompt catalog; using default drinking prompt pack",
         ));
-        return (PromptCatalog::for_pack(PromptPackName::Classic), warnings);
+        return (PromptCatalog::for_pack(PromptPackName::Drinking), warnings);
     }
 
     (PromptCatalog::from_prompts(prompts), warnings)
@@ -683,7 +683,7 @@ fn validate_prompt_pack(key: &str, value: String) -> Result<PromptPackName> {
         return Ok(pack);
     }
 
-    bail!("invalid {key}: unknown prompt pack '{value}' (expected classic, hydration, or focus)");
+    bail!("invalid {key}: unknown prompt pack '{value}' (expected drinking, hydration, or focus)");
 }
 
 fn validate_custom_prompts(key: &str, prompts: Vec<String>) -> Result<Vec<String>> {

@@ -3,20 +3,22 @@ use std::time::{Duration, Instant};
 
 use crate::silence::SilenceConfig;
 
-pub const BUILT_IN_PROMPTS: [&str; 12] = [
-    "Codex is thinking. Sip if the vibe says yes.",
-    "Quiet spell detected. Optional sip checkpoint.",
-    "No output yet. Tiny celebration sip?",
-    "The cursor is marinating. Sip at your own pace.",
-    "Still brewing. Hydrate, sip, or just judge the spinner.",
-    "Codex went contemplative. Casual sip moment.",
-    "Silence streak continues. Sip-sized intermission.",
-    "The terminal is holding its breath. You can just breathe.",
-    "Codex is buffering its genius face. Optional tiny sip.",
-    "No new bytes. Time for a very unserious checkpoint.",
-    "The plan is simmering. Sip, stretch, or simply observe.",
-    "Codex has entered dramatic pause mode. Your move is optional.",
+pub const DRINKING_PROMPTS: [&str; 12] = [
+    "Take a sip.",
+    "DRINK BITCH.",
+    "You only have a problem if the tests admit it. DRINK.",
+    "Codex went silent. The cup has jurisdiction.",
+    "The terminal blinked first. Drink.",
+    "No output yet. Take a tactical sip.",
+    "Codex is thinking. Your beverage is being paged.",
+    "Silence in the courtroom. The drink is evidence.",
+    "The spinner is lying to both of us. Sip.",
+    "Still brewing. Blame the model and drink.",
+    "Codex entered dramatic pause mode. Mouthful intermission.",
+    "No new bytes. The void demands a sip.",
 ];
+
+pub const BUILT_IN_PROMPTS: [&str; 12] = DRINKING_PROMPTS;
 
 const HYDRATION_PROMPTS: [&str; 8] = [
     "Quiet stretch. Water checkpoint if you want one.",
@@ -42,7 +44,7 @@ const FOCUS_PROMPTS: [&str; 8] = [
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PromptPackName {
-    Classic,
+    Drinking,
     Hydration,
     Focus,
 }
@@ -50,7 +52,7 @@ pub enum PromptPackName {
 impl PromptPackName {
     pub fn parse(value: &str) -> Option<Self> {
         match value {
-            "classic" => Some(Self::Classic),
+            "drinking" | "classic" => Some(Self::Drinking),
             "hydration" => Some(Self::Hydration),
             "focus" => Some(Self::Focus),
             _ => None,
@@ -59,7 +61,7 @@ impl PromptPackName {
 
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Classic => "classic",
+            Self::Drinking => "drinking",
             Self::Hydration => "hydration",
             Self::Focus => "focus",
         }
@@ -67,9 +69,9 @@ impl PromptPackName {
 
     pub fn pack(self) -> PromptPack {
         match self {
-            Self::Classic => PromptPack {
+            Self::Drinking => PromptPack {
                 name: self,
-                prompts: &BUILT_IN_PROMPTS,
+                prompts: &DRINKING_PROMPTS,
             },
             Self::Hydration => PromptPack {
                 name: self,
@@ -184,7 +186,7 @@ impl PromptCatalog {
 
 impl Default for PromptCatalog {
     fn default() -> Self {
-        Self::for_pack(PromptPackName::Classic)
+        Self::for_pack(PromptPackName::Drinking)
     }
 }
 

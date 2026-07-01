@@ -2,8 +2,8 @@ use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use drunkcodex::prompt::{
-    render_prompt_line, validate_prompt_text, PromptCatalog, PromptColor, PromptConfig,
-    PromptPackName, PromptTracker, BUILT_IN_PROMPTS,
+    DRINKING_PROMPTS, PromptCatalog, PromptColor, PromptConfig, PromptPackName, PromptTracker,
+    render_prompt_line, validate_prompt_text,
 };
 use drunkcodex::silence::SilenceConfig;
 
@@ -103,8 +103,8 @@ fn max_prompts_caps_each_quiet_stretch_and_output_resets_state() {
     let first = tracker.tick(start + Duration::from_secs(10)).unwrap();
     let second = tracker.tick(start + Duration::from_secs(20)).unwrap();
 
-    assert_eq!(first.prompt, BUILT_IN_PROMPTS[0]);
-    assert_eq!(second.prompt, BUILT_IN_PROMPTS[1]);
+    assert_eq!(first.prompt, DRINKING_PROMPTS[0]);
+    assert_eq!(second.prompt, DRINKING_PROMPTS[1]);
     assert_eq!(tracker.tick(start + Duration::from_secs(30)), None);
 
     tracker.record_output_activity(start + Duration::from_secs(35));
@@ -112,22 +112,28 @@ fn max_prompts_caps_each_quiet_stretch_and_output_resets_state() {
     assert_eq!(tracker.tick(start + Duration::from_secs(44)), None);
     let reset_first = tracker.tick(start + Duration::from_secs(45)).unwrap();
     assert_eq!(reset_first.sequence_number, 1);
-    assert_eq!(reset_first.prompt, BUILT_IN_PROMPTS[0]);
+    assert_eq!(reset_first.prompt, DRINKING_PROMPTS[0]);
 }
 
 #[test]
 fn prompt_pack_selection() {
-    let classic = PromptCatalog::for_pack(PromptPackName::Classic);
+    let drinking = PromptCatalog::for_pack(PromptPackName::Drinking);
     let hydration = PromptCatalog::for_pack(PromptPackName::Hydration);
     let focus = PromptCatalog::for_pack(PromptPackName::Focus);
 
-    assert_eq!(classic.prompt_at(0), Some(BUILT_IN_PROMPTS[0]));
-    assert_eq!(classic.len(), BUILT_IN_PROMPTS.len());
-    assert_ne!(hydration.prompt_at(0), classic.prompt_at(0));
-    assert_ne!(focus.prompt_at(0), classic.prompt_at(0));
+    assert_eq!(drinking.prompt_at(0), Some(DRINKING_PROMPTS[0]));
+    assert_eq!(drinking.len(), DRINKING_PROMPTS.len());
+    assert!(DRINKING_PROMPTS.contains(&"DRINK BITCH."));
+    assert!(DRINKING_PROMPTS.contains(&"You only have a problem if the tests admit it. DRINK."));
+    assert_eq!(
+        PromptPackName::parse("classic"),
+        Some(PromptPackName::Drinking)
+    );
+    assert_ne!(hydration.prompt_at(0), drinking.prompt_at(0));
+    assert_ne!(focus.prompt_at(0), drinking.prompt_at(0));
 
     for (pack_name, pack, minimum_count) in [
-        (PromptPackName::Classic, classic, 12),
+        (PromptPackName::Drinking, drinking, 12),
         (PromptPackName::Hydration, hydration, 8),
         (PromptPackName::Focus, focus, 8),
     ] {
@@ -177,13 +183,13 @@ fn prompt_pack_selection() {
 
 #[test]
 fn prompt_catalog_rotates_deterministically_without_immediate_repeats() {
-    let catalog = PromptCatalog::for_pack(PromptPackName::Classic);
-    let observed: Vec<&str> = (0..(BUILT_IN_PROMPTS.len() * 2))
+    let catalog = PromptCatalog::for_pack(PromptPackName::Drinking);
+    let observed: Vec<&str> = (0..(DRINKING_PROMPTS.len() * 2))
         .map(|index| catalog.prompt_at(index))
         .collect::<Option<Vec<_>>>()
         .unwrap();
 
-    assert_eq!(&observed[..BUILT_IN_PROMPTS.len()], BUILT_IN_PROMPTS);
+    assert_eq!(&observed[..DRINKING_PROMPTS.len()], DRINKING_PROMPTS);
 
     for window in observed.windows(2) {
         assert_ne!(window[0], window[1]);
