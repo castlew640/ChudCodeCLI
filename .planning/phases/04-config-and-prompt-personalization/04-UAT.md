@@ -1,6 +1,6 @@
 ---
 phase: 04-config-and-prompt-personalization
-status: passed
+status: complete
 executed: 2026-06-21
 tester: codex allocated PTY plus redirected fallback smoke
 ---
