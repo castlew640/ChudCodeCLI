@@ -197,14 +197,8 @@ fn readme_documents_phase_five_release_trust_surface() {
 
     assert_contains(&readme, "## Install From GitHub Releases");
     assert_contains(&readme, "## Verify Checksums");
-    assert_contains(
-        &readme,
-        "drunkcodex-x86_64-unknown-linux-gnu.tar.xz",
-    );
-    assert_contains(
-        &readme,
-        "drunkcodex-x86_64-unknown-linux-gnu.tar.xz.sha256",
-    );
+    assert_contains(&readme, "drunkcodex-x86_64-unknown-linux-gnu.tar.xz");
+    assert_contains(&readme, "drunkcodex-x86_64-unknown-linux-gnu.tar.xz.sha256");
     assert_contains(&readme, "drunkcodex-aarch64-apple-darwin.tar.xz");
     assert_contains(&readme, "drunkcodex-x86_64-apple-darwin.tar.xz");
     assert_contains(&readme, "sha256sum -c");
@@ -237,7 +231,10 @@ fn readme_documents_phase_five_release_trust_surface() {
     assert_contains(&readme, "| Windows |");
     assert_contains(&readme, "not release-verified");
     assert_contains(&readme, "PTY prompt rendering");
-    assert_contains(&readme, "fallback and non-TTY sessions do not render prompts");
+    assert_contains(
+        &readme,
+        "fallback and non-TTY sessions do not render prompts",
+    );
 
     assert_contains(&readme, "## Responsible Consumption");
     assert_contains(&readme, "`hydration`");

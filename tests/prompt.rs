@@ -208,21 +208,23 @@ fn disabled_prompt_config_never_emits_prompt_events() {
 }
 
 #[test]
-fn plain_prompt_rendering_uses_visible_prefix_and_no_escape_bytes() {
+fn plain_prompt_rendering_uses_indented_bubble_and_no_escape_bytes() {
     let rendered = render_prompt_line("take a sip while Codex thinks", PromptColor::Plain);
 
-    assert!(rendered.starts_with("\r\n"));
-    assert!(rendered.contains("[drunkcodex]"));
-    assert!(rendered.ends_with("\r\n"));
+    assert_eq!(
+        rendered,
+        "\r\n  [drunkcodex] < take a sip while Codex thinks >\r\n"
+    );
     assert!(!rendered.as_bytes().contains(&0x1b));
 }
 
 #[test]
-fn styled_prompt_rendering_uses_crlf_framing_for_raw_mode() {
+fn styled_prompt_rendering_uses_indented_bubble_and_crlf_framing() {
     let rendered = render_prompt_line("take a sip while Codex thinks", PromptColor::Styled);
 
-    assert!(rendered.starts_with("\r\n"));
+    assert!(rendered.starts_with("\r\n  "));
     assert!(rendered.contains("[drunkcodex]"));
+    assert!(rendered.contains("< take a sip while Codex thinks >"));
     assert!(rendered.ends_with("\r\n"));
     assert!(rendered.as_bytes().contains(&0x1b));
 }
