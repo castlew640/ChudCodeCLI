@@ -2,13 +2,18 @@
 
 ## What This Is
 
-DrunkCodex is a small command-line companion that turns waiting for Codex into a configurable drinking-game-style terminal experience. It runs as a wrapper command around Codex, keeps interactive sessions in a PTY when appropriate, watches observable child-output silence, and prints bounded prompts when Codex has been quiet for a configurable interval.
+DrunkCodex is a small command-line companion that turns waiting for Codex or OpenCode into a configurable drinking-game-style terminal experience. It wraps the selected CLI, keeps interactive sessions in a PTY when appropriate, watches observable child-output silence, and prints bounded prompts when the child has been quiet for a configurable interval.
 
 The first version is for the developer running Codex locally. It is release-packaged for GitHub archives, keeps credential handling with the normal `codex` command, and remains easy to disable or tune without changing how the user normally launches Codex.
 
+OpenCode is the first additional supported CLI, invoked as `drunkcodex opencode ...`.
+It uses the same binary, config, prompt controls, and transparent relay, with
+authentication managed by OpenCode. This expansion is present in source and has
+fixture-based Linux verification; a live OpenCode TUI visual check remains open.
+
 ## Core Value
 
-When Codex goes quiet, DrunkCodex makes the wait feel playful without getting in the way of the coding session.
+When the coding agent goes quiet, DrunkCodex makes the wait feel playful without getting in the way of the coding session.
 
 ## Requirements
 
@@ -23,10 +28,11 @@ When Codex goes quiet, DrunkCodex makes the wait feel playful without getting in
 - Support funny built-in one-liners and user-configurable prompt lists. - Phase 4
 - Support config file defaults plus CLI flag overrides. - Phase 4
 - Publish GitHub release archives with checksums and factual trust/credential docs. - Phase 5
+- Support `drunkcodex opencode ...` with command forwarding, shared prompt controls, and accurate CLI guidance. - Quick task 260918-x39 (Linux fixtures)
 
 ### Active
 
-None for v1.0. Future work starts in the next milestone.
+- Visually verify prompt behavior with a live OpenCode terminal UI; full-screen redraws may overwrite prompts and animations count as output activity.
 
 ### Out of Scope
 
@@ -71,6 +77,8 @@ v1.0 shipped as a Rust CLI with transparent wrapper behavior, PTY-backed relay, 
 | Render prompts only through DrunkCodex parent-terminal output | Prevents prompt text from entering Codex stdin or the child PTY stream | Phase 3 verification and security review passed |
 | Frame prompt lines with CRLF in PTY raw mode | Keeps prompts and resumed child output line-safe while raw mode is enabled | Phase 3 code review fix, tests, and PTY smoke passed |
 | Keep release trust factual | Avoids broad security promises while giving users provenance, checksums, and no-credential boundaries | Phase 5 README and release validation records shipped with conservative platform caveats |
+| Add OpenCode before Claude Code | User prioritized the open-source CLI | Quick task 260918-x39 documents and tests the existing transparent relay for OpenCode |
+| Keep one wrapper/config and agent-neutral built-in jokes | Both tools can share the existing observable-silence contract | No new dependencies, provider credentials, executable aliases, or config migration |
 
 ## Evolution
 
@@ -90,4 +98,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-01 after v1.0 milestone completion*
+*Last updated: 2026-09-18 after OpenCode support quick task (America/New_York)*

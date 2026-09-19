@@ -4,10 +4,10 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 0
 status: Awaiting next milestone
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-07-01T18:46:18Z"
-last_activity: 2026-07-01
-last_activity_desc: "Completed quick task 260701-jzv: make drinking prompt pack explicit"
+stopped_at: Completed quick task 260918-x39
+last_updated: "2026-09-19T03:57:13Z"
+last_activity: 2026-09-19
+last_activity_desc: "Completed quick task 260918-x39: add OpenCode CLI support alongside Codex"
 progress:
   total_phases: 5
   completed_phases: 5
@@ -21,17 +21,17 @@ current_phase_name: null
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-17)
+See: .planning/PROJECT.md (updated 2026-09-18 America/New_York)
 
-**Core value:** When Codex goes quiet, DrunkCodex makes the wait feel playful without getting in the way of the coding session.
-**Current focus:** All milestone phases complete
+**Core value:** When the coding agent goes quiet, DrunkCodex makes the wait feel playful without getting in the way of the coding session.
+**Current focus:** All milestone phases complete; OpenCode support added in source
 
 ## Current Position
 
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-07-01 — Completed quick task 260701-jzv: make drinking prompt pack explicit
+Last activity: 2026-09-19 — Completed quick task 260918-x39: add OpenCode CLI support alongside Codex
 
 ## Performance Metrics
 
@@ -97,7 +97,7 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None.
+- Visually verify a live OpenCode terminal UI; CLI/PTY fixture verification passed, but OpenCode is not installed in this environment.
 
 ### Blockers/Concerns
 
@@ -110,6 +110,7 @@ None.
 | 260701-ita | Improve sip prompt placement | 2026-07-01 | 610953f | [260701-ita-we-need-to-improve-where-the-actual-take](./quick/260701-ita-we-need-to-improve-where-the-actual-take/) |
 | 260701-jb5 | Add terminal popup-style silence prompt | 2026-07-01 | blocked: git metadata read-only | [260701-jb5-add-a-terminal-popup-style-silence-promp](./quick/260701-jb5-add-a-terminal-popup-style-silence-promp/) |
 | 260701-jzv | Make drinking prompt pack explicit | 2026-07-01 | 31e6d1a | [260701-jzv-were-gonna-adjust-some-of-the-messages-a](./quick/260701-jzv-were-gonna-adjust-some-of-the-messages-a/) |
+| 260918-x39 | Add OpenCode CLI support alongside Codex | 2026-09-19 | ab80620 | [260918-x39-add-opencode-cli-support-alongside-codex](./quick/260918-x39-add-opencode-cli-support-alongside-codex/) |
 
 ## Deferred Items
 
@@ -121,8 +122,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-06-29T01:52:09.055Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-09-19
+Stopped at: Completed quick task 260918-x39
 Resume file: None
 
 ## Operator Next Steps

@@ -168,8 +168,8 @@ same terminal-handle rules as any other wrapped command.
 
 The `drunkcodex` binary, `drunkcodex.toml`, and `DRUNKCODEX_*` environment
 variables configure both integrations. All prompt packs and custom prompts
-work with either CLI; built-in jokes refer to the agent. Custom text is used
-exactly as supplied.
+work with either CLI; built-in jokes refer to the agent. Custom prompts remain
+user-defined.
 
 OpenCode coverage uses local CLI fixtures to check argument forwarding, inherited
 environment, input, exit codes, and silence prompts in a PTY. Its live terminal
