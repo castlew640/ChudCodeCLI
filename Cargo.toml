@@ -2,7 +2,7 @@
 name = "drunkcodex"
 version = "0.1.0"
 edition = "2024"
-description = "A playful terminal wrapper for Codex quiet moments."
+description = "A playful terminal wrapper for Codex and OpenCode quiet moments."
 license = "MIT"
 repository = "https://github.com/castlew640/ChudCodeCLI"
 

@@ -10,12 +10,12 @@ use predicates::{prelude::PredicateBooleanExt, str::contains};
 use tempfile::TempDir;
 
 #[test]
-fn help_shows_phase_three_wrapper_usage() {
+fn help_shows_supported_wrapper_usage() {
     drunkcodex()
         .arg("--help")
         .assert()
         .success()
-        .stdout(contains("wrapping Codex in a PTY"))
+        .stdout(contains("wrapping Codex or OpenCode"))
         .stdout(contains("PTY-backed interactive relay"))
         .stdout(contains("renders playful silence prompts"))
         .stdout(contains("--dry-run"))
@@ -29,6 +29,8 @@ fn help_shows_phase_three_wrapper_usage() {
         .stdout(contains("--prompts-file <PATH>"))
         .stdout(contains("--version"))
         .stdout(contains("drunkcodex codex -m gpt-5"))
+        .stdout(contains("drunkcodex opencode"))
+        .stdout(contains("drunkcodex -- opencode --help"))
         .stdout(contains("drunkcodex -- codex --help"))
         .stdout(contains("drunkcodex --show-config"));
 }
@@ -159,7 +161,7 @@ fn readme_documents_active_phase_three_prompt_contract() {
         &readme,
         "fallback and non-TTY sessions do not render prompts",
     );
-    assert_contains(&readme, "never sent to Codex stdin or the child PTY stream");
+    assert_contains(&readme, "never sent to child stdin or the child PTY stream");
 }
 
 #[test]

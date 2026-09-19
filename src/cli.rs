@@ -13,19 +13,19 @@ use crate::config::{
 };
 use crate::prompt::{PromptColor, PromptConfig};
 
-const ABOUT: &str = "DrunkCodex renders playful silence prompts while wrapping Codex.";
+const ABOUT: &str = "DrunkCodex renders playful silence prompts while wrapping Codex or OpenCode.";
 
 const LONG_ABOUT: &str = "\
-DrunkCodex renders playful silence prompts while wrapping Codex in a PTY
-relay.
+DrunkCodex renders playful silence prompts while wrapping Codex or OpenCode
+in a PTY relay.
 
-DrunkCodex launches Codex normally, watches child-output silence, and prints
+DrunkCodex launches your command normally, watches child-output silence, and prints
 playful drinking-game prompts during quiet stretches in interactive PTY
 mode.
 
 When stdin, stdout, and stderr are terminals, it runs the wrapped command in a
 PTY-backed interactive relay. In that interactive PTY mode, prompts render only
-to DrunkCodex parent-terminal output; prompt bytes are never sent to Codex stdin
+to DrunkCodex parent-terminal output; prompt bytes are never sent to child stdin
 or the child PTY stream.
 
 Under redirects or CI-style non-TTY handles, it uses a conservative fallback
@@ -45,7 +45,14 @@ const AFTER_HELP: &str = "\
 Examples:
   drunkcodex codex
   drunkcodex codex -m gpt-5
+  drunkcodex opencode
+  drunkcodex opencode ./my-project
+  drunkcodex opencode --model provider/model
+  drunkcodex opencode run \"Explain this project\"
+  drunkcodex --quiet-after 5s opencode
+  drunkcodex --dry-run opencode --help
   drunkcodex -- codex --help
+  drunkcodex -- opencode --help
   drunkcodex --dry-run codex -m gpt-5
   drunkcodex --show-config
   drunkcodex --quiet-after 5s codex

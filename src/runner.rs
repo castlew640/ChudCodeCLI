@@ -762,7 +762,7 @@ fn write_launch_error(
         "\
 DrunkCodex could not launch `{program}`: {source}
 attempted command: {program}
-guidance: check that Codex is installed and that PATH contains the command.
+guidance: check that `{program}` is installed and that PATH contains the command.
 guidance: use the delimiter form `drunkcodex -- {program} ...` when forwarding arguments that look like wrapper flags."
     )
 }

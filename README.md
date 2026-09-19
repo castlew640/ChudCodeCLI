@@ -1,14 +1,14 @@
 # DrunkCodex
 
-DrunkCodex is a small terminal wrapper for Codex. It launches your normal
-`codex` command, keeps the interactive session in a PTY when terminal handles
-allow it, watches child-output silence, and renders playful silence prompts
-when Codex has been quiet.
+DrunkCodex is a small terminal wrapper for Codex and OpenCode. It launches your
+normal `codex` or `opencode` command, keeps the interactive session in a PTY when
+terminal handles allow it, watches child-output silence, and renders playful silence prompts
+when the wrapped command has been quiet.
 
-The prompt surface is configurable in Phase 4: persistent TOML defaults,
+The prompt surface is configurable: persistent TOML defaults,
 environment overrides, one-run CLI overrides, local prompt packs, custom prompt
 lists, prompt files, effective-config inspection, and the same PTY-only prompt
-rendering boundary from earlier phases.
+rendering boundary.
 
 ## Install From GitHub Releases
 
@@ -72,13 +72,13 @@ archives and checksums are the public install path.
 
 ## Security and Credentials
 
-DrunkCodex wraps the existing `codex` command on your `PATH`. It launches Codex
-with forwarded argv values and inherits the same environment your shell already
-provides.
+DrunkCodex wraps the existing `codex` or `opencode` command on your `PATH`. It
+launches the command with forwarded argv values and inherits the same environment
+your shell already provides.
 
-DrunkCodex never asks for OpenAI credentials, Codex credentials, API keys, or
-session tokens. Authentication remains whatever your normal `codex` command
-already uses.
+DrunkCodex never asks for OpenAI credentials, Codex credentials, OpenCode provider
+credentials, API keys, or session tokens. Authentication remains whatever your
+normal `codex` or `opencode` command already uses.
 
 ## Release Provenance
 
@@ -136,6 +136,47 @@ Both forms normalize to the same launch contract: DrunkCodex treats the first
 command token as the program to launch and forwards the remaining tokens as child
 arguments.
 
+## OpenCode Usage
+
+Install and configure OpenCode using its [official documentation](https://opencode.ai/docs/).
+Check `opencode --version` and run `opencode` once to finish your provider setup.
+OpenCode manages its own authentication, including `opencode auth login`.
+
+Launch its interactive terminal UI through DrunkCodex:
+
+```sh
+drunkcodex opencode
+drunkcodex opencode ./my-project
+drunkcodex --quiet-after 5s --prompt-pack hydration opencode
+drunkcodex -- opencode --help
+```
+
+OpenCode arguments go after `opencode`; wrapper options go before it. For a
+specific model, use `drunkcodex opencode --model provider/model`, replacing
+`provider/model` with an ID from `opencode models`. Subcommands work too:
+
+```sh
+drunkcodex opencode run "Explain this project"
+drunkcodex opencode run --format json "Explain this project" > events.json
+drunkcodex --dry-run opencode --help
+```
+
+See the [OpenCode CLI reference](https://opencode.ai/docs/cli/) for its options.
+Redirecting output disables DrunkCodex prompts, so the JSON stream in the example
+is passed through unchanged. Without redirects, prompt rendering follows the
+same terminal-handle rules as any other wrapped command.
+
+The `drunkcodex` binary, `drunkcodex.toml`, and `DRUNKCODEX_*` environment
+variables configure both integrations. All prompt packs and custom prompts
+work with either CLI; built-in jokes refer to the agent. Custom text is used
+exactly as supplied.
+
+OpenCode coverage uses local CLI fixtures to check argument forwarding, inherited
+environment, input, exit codes, and silence prompts in a PTY. Its live terminal
+UI has not been visually verified. Prompts share the terminal with the child;
+full-screen redraws may overwrite them, and any output, including animation,
+resets the silence timer. Use `drunkcodex --off opencode` to disable prompts.
+
 ## Prompt Controls
 
 In interactive PTY mode, DrunkCodex renders playful silence prompts as
@@ -145,7 +186,7 @@ keeps the rowdy drinking-game jokes, while `hydration` and `focus` keep
 non-alcoholic framing. `classic` remains accepted as a legacy alias for
 `drinking`. By default, continued silence repeats at the same quiet interval.
 You can configure the first prompt delay with `quiet_after` and the
-continued-silence cadence with `repeat_after`. When Codex output activity
+continued-silence cadence with `repeat_after`. When child output activity
 resumes, output activity resets prompt state so the next quiet stretch starts
 fresh.
 
@@ -153,7 +194,7 @@ Implemented prompt controls include `--off`, `--quiet-after`, `--repeat-after`,
 `--max-prompts`, `--no-color`, `--color`, `--prompt-pack`, `--prompt-mode`,
 repeatable `--prompt`, and `--prompts-file`.
 
-Codex output activity resets prompt state for the next quiet stretch.
+Child output activity resets prompt state for the next quiet stretch.
 Fallback note: fallback and non-TTY sessions do not render prompts.
 
 Disable prompts for one run:
@@ -180,7 +221,7 @@ Cap prompts during one quiet stretch:
 drunkcodex --max-prompts 2 codex
 ```
 
-`--max-prompts` is per quiet stretch. After Codex produces output, the counter
+`--max-prompts` is per quiet stretch. After the child produces output, the counter
 resets for the next quiet stretch. Without `--max-prompts`, Phase 3 does not set
 a default prompt cap.
 
@@ -317,7 +358,7 @@ one-run changes.
 
 ## Effective Config Inspection
 
-`--show-config` prints resolved values only and exits without launching Codex:
+`--show-config` prints resolved values only and exits without launching a child:
 
 ```sh
 drunkcodex --show-config
@@ -329,7 +370,7 @@ prompt count, and color mode. It does not print per-setting source attribution.
 
 ## Dry Run Diagnostics
 
-Use `--dry-run` to inspect the launch contract without starting Codex:
+Use `--dry-run` to inspect the launch contract without starting the child:
 
 ```sh
 drunkcodex --dry-run codex --help
@@ -359,7 +400,8 @@ command.
 Current behavior:
 
 - `drunkcodex codex ...` launches an existing `codex` command found on `PATH`.
-- Arguments after `codex` are forwarded as argv values, not joined into a shell
+- `drunkcodex opencode ...` launches an existing `opencode` command found on `PATH`.
+- Arguments after the command are forwarded as argv values, not joined into a shell
   string.
 - The child process inherits the current working directory.
 - The child process inherits the parent environment by default.
@@ -369,7 +411,7 @@ Current behavior:
 - Child PTY output is copied to wrapper stdout as bytes are read.
 - In interactive PTY mode, prompt bubbles are serialized with child output
   through DrunkCodex parent-terminal output.
-- Prompt bytes are never sent to Codex stdin or the child PTY stream.
+- Prompt bytes are never sent to child stdin or the child PTY stream.
 - Initial PTY size comes from the current terminal size, with an 80x24 fallback.
 - Terminal resize is handled best-effort and is not treated as a fatal session
   error.

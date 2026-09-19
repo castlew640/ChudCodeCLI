@@ -7,14 +7,14 @@ pub const DRINKING_PROMPTS: [&str; 12] = [
     "Take a sip.",
     "DRINK BITCH.",
     "You only have a problem if the tests admit it. DRINK.",
-    "Codex went silent. The cup has jurisdiction.",
+    "The agent went silent. The cup has jurisdiction.",
     "The terminal blinked first. Drink.",
     "No output yet. Take a tactical sip.",
-    "Codex is thinking. Your beverage is being paged.",
+    "The agent is thinking. Your beverage is being paged.",
     "Silence in the courtroom. The drink is evidence.",
     "The spinner is lying to both of us. Sip.",
     "Still brewing. Blame the model and drink.",
-    "Codex entered dramatic pause mode. Mouthful intermission.",
+    "The agent entered dramatic pause mode. Mouthful intermission.",
     "No new bytes. The void demands a sip.",
 ];
 
@@ -22,24 +22,24 @@ pub const BUILT_IN_PROMPTS: [&str; 12] = DRINKING_PROMPTS;
 
 const HYDRATION_PROMPTS: [&str; 8] = [
     "Quiet stretch. Water checkpoint if you want one.",
-    "Codex is thinking. Tiny hydration intermission.",
+    "The agent is thinking. Tiny hydration intermission.",
     "No output yet. Give your shoulders a reset.",
     "Still quiet. Sip water, coffee, or whatever helps.",
     "Contemplation mode. Breathe, blink, hydrate.",
     "The cursor is parked. Water is a valid side quest.",
     "No new bytes. Tiny posture and hydration audit.",
-    "Codex is mulling it over. Your water bottle gets a cameo.",
+    "The agent is mulling it over. Your water bottle gets a cameo.",
 ];
 
 const FOCUS_PROMPTS: [&str; 8] = [
     "Quiet stretch. Review the next small step.",
-    "Codex is thinking. Scan your diff queue.",
+    "The agent is thinking. Scan your diff queue.",
     "No output yet. Name the next commit in your head.",
     "Still quiet. Check whether the failing test is obvious.",
     "Contemplation mode. Keep the context warm.",
     "The terminal paused. Re-read the TODO you meant to fix.",
     "No output yet. Pick the next assertion you trust.",
-    "Codex is away at the chalkboard. Keep one eye on the goal.",
+    "The agent is away at the chalkboard. Keep one eye on the goal.",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
