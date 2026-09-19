@@ -1,0 +1,25 @@
+{
+  "binary": "/home/castlewr/ChudCode/ChudCodeCLI/target/debug/drunkcodex",
+  "fixtures": "/tmp/drunkcodex-walkthrough-ypgx0m4b",
+  "results": [
+    {
+      "test": 6,
+      "name": "Input isolation",
+      "result": "pass",
+      "seconds": 0.902,
+      "evidence_calls": [
+        1
+      ]
+    },
+    {
+      "test": 13,
+      "name": "Custom append and replace",
+      "result": "pass",
+      "seconds": 3.472,
+      "evidence_calls": [
+        2,
+        3
+      ]
+    }
+  ]
+}

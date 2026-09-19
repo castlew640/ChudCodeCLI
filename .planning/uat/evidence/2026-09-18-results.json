@@ -1,0 +1,230 @@
+{
+  "updated": "2026-09-19T03:41:39Z",
+  "method": "agent-operated Linux CLI and allocated PTY walkthrough",
+  "passed": 20,
+  "issues": 0,
+  "blocked": 0,
+  "baseline_tests_passed": 77,
+  "results": [
+    {
+      "test": 1,
+      "name": "Version and help",
+      "result": "pass",
+      "seconds": 0.005,
+      "evidence_calls": [
+        1,
+        2
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 2,
+      "name": "Config and dry-run",
+      "result": "pass",
+      "seconds": 0.007,
+      "evidence_calls": [
+        3,
+        4,
+        5
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 3,
+      "name": "Real Codex launch, response, normal exit",
+      "result": "pass",
+      "evidence": "evidence/2026-09-18-real-codex.json"
+    },
+    {
+      "test": 4,
+      "name": "First popup",
+      "result": "pass",
+      "seconds": 0.908,
+      "evidence_calls": [
+        6
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 5,
+      "name": "Timing cap reset",
+      "result": "pass",
+      "seconds": 2.524,
+      "evidence_calls": [
+        7
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 6,
+      "name": "Input isolation",
+      "result": "pass",
+      "seconds": 0.902,
+      "evidence_calls": [
+        1
+      ],
+      "evidence": "evidence/2026-09-18-refined-checks/results.json"
+    },
+    {
+      "test": 7,
+      "name": "Real Codex silence popup and redraw",
+      "result": "pass",
+      "evidence": "evidence/2026-09-18-real-codex.json"
+    },
+    {
+      "test": 8,
+      "name": "Resize relay",
+      "result": "pass",
+      "seconds": 1.839,
+      "evidence_calls": [
+        9
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 9,
+      "name": "Ctrl-C and terminal restoration",
+      "result": "pass",
+      "seconds": 0.717,
+      "evidence_calls": [
+        10
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 10,
+      "name": "Off",
+      "result": "pass",
+      "seconds": 0.91,
+      "evidence_calls": [
+        11
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 11,
+      "name": "Color controls",
+      "result": "pass",
+      "seconds": 3.721,
+      "evidence_calls": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 12,
+      "name": "Packs and full rotation",
+      "result": "pass",
+      "seconds": 6.09,
+      "evidence_calls": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 13,
+      "name": "Custom append and replace",
+      "result": "pass",
+      "seconds": 3.472,
+      "evidence_calls": [
+        2,
+        3
+      ],
+      "evidence": "evidence/2026-09-18-refined-checks/results.json"
+    },
+    {
+      "test": 14,
+      "name": "Prompt files",
+      "result": "pass",
+      "seconds": 1.819,
+      "evidence_calls": [
+        25,
+        26
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 15,
+      "name": "Config precedence and runtime",
+      "result": "pass",
+      "seconds": 0.917,
+      "evidence_calls": [
+        27,
+        28,
+        29,
+        30
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 16,
+      "name": "Invalid input",
+      "result": "pass",
+      "seconds": 0.138,
+      "evidence_calls": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 17,
+      "name": "Argument environment exit forwarding",
+      "result": "pass",
+      "seconds": 0.107,
+      "evidence_calls": [
+        40,
+        41
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 18,
+      "name": "Redirected fallback",
+      "result": "pass",
+      "seconds": 0.831,
+      "evidence_calls": [
+        42
+      ],
+      "evidence": "evidence/2026-09-18-checkout/results.json"
+    },
+    {
+      "test": 19,
+      "name": "Isolated source installation and smoke",
+      "result": "pass",
+      "evidence": "evidence/2026-09-18-source-install/results.json"
+    },
+    {
+      "test": 20,
+      "name": "Published Linux archive checksum and smoke",
+      "result": "pass",
+      "evidence": "evidence/2026-09-18-release.json"
+    }
+  ],
+  "limitations": [
+    "Real Codex UI tested in --no-alt-screen inline mode; no claim of screenshot-based visual approval or default alternate-screen validation.",
+    "macOS and Windows were not exercised.",
+    "Published v0.1.0 still has classic/seven prompts and single-line rendering; newer features passed against current checkout and fresh source install."
+  ],
+  "harness_corrections": [
+    "Test 6: child terminal echo is output, so typing legitimately resets the cap and allows a later popup. Exact typed input and popup occurrence passed.",
+    "Test 13: startup took longer than the deliberately short 50ms threshold. The initial popup was followed by READY output, which legitimately reset the sequence. Verify the ordered catalog within the quiet stretch following READY. Both corrected checks passed; these were harness assumptions, not application defects."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "--max-prompts",
+    "0",
+    "/usr/bin/python3",
+    "-c",
+    "open('/tmp/drunkcodex-walkthrough-fezgtcjj/invalid-must-not-launch','w').close()"
+  ],
+  "returncode": 2,
+  "stdout": "",
+  "stderr": "error: invalid value '0' for '--max-prompts <COUNT>': must be greater than 0\n\nFor more information, try '--help'.\n"
+}

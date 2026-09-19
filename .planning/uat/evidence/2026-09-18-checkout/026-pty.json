@@ -1,0 +1,48 @@
+{
+  "argv": [
+    "--quiet-after",
+    "150ms",
+    "--repeat-after",
+    "200ms",
+    "--max-prompts",
+    "2",
+    "--color",
+    "never",
+    "--prompt-pack",
+    "focus",
+    "--prompt-mode",
+    "replace",
+    "--prompts-file",
+    "/tmp/drunkcodex-walkthrough-fezgtcjj/missing.txt",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(.8); print('RESUMED')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "warning: prompt file /tmp/drunkcodex-walkthrough-fezgtcjj/missing.txt could not be read; using selected prompt pack (No such file or directory (os error 2))\r\nREADY\r\n\r\n  +--------------------------------------------+\r\n  | drunkcodex                                 |\r\n  | Quiet stretch. Review the next small step. |\r\n  +--------------------------------------------+\r\n\r\n  +------------------------------------------+\r\n  | drunkcodex                               |\r\n  | Codex is thinking. Scan your diff queue. |\r\n  +------------------------------------------+\r\nRESUMED\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0,
+      "text": "warning: prompt file /tmp/drunkcodex-walkthrough-fezgtcjj/missing.txt could not be read; using selected prompt pack (No such file or directory (os error 2))\r\n"
+    },
+    {
+      "seconds": 0.0165,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.1732,
+      "text": "\r\n  +--------------------------------------------+\r\n  | drunkcodex                                 |\r\n  | Quiet stretch. Review the next small step. |\r\n  +--------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.3751,
+      "text": "\r\n  +------------------------------------------+\r\n  | drunkcodex                               |\r\n  | Codex is thinking. Scan your diff queue. |\r\n  +------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.8189,
+      "text": "RESUMED\r\n"
+    }
+  ]
+}

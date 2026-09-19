@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "--show-config"
+  ],
+  "returncode": 0,
+  "stdout": "DrunkCodex effective config\nconfig file: /tmp/drunkcodex-walkthrough-fezgtcjj/personalization/drunkcodex/drunkcodex.toml\nprompt rendering: on\nquiet after: 150ms\nrepeat after: 200ms\nmax prompts: 2 per quiet stretch\nprompt pack: hydration\nprompt mode: replace\nprompt count: 1\ncolor: never\nlaunch: not executed (--show-config)\n",
+  "stderr": ""
+}

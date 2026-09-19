@@ -1,0 +1,46 @@
+{
+  "argv": [
+    "--quiet-after",
+    "150ms",
+    "--repeat-after",
+    "200ms",
+    "--max-prompts",
+    "2",
+    "--color",
+    "never",
+    "--prompt-mode",
+    "replace",
+    "--prompts-file",
+    "/tmp/drunkcodex-walkthrough-fezgtcjj/prompts.txt",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(.8); print('RESUMED')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "warning: skipped unsafe prompt line 4 from /tmp/drunkcodex-walkthrough-fezgtcjj/prompts.txt: prompt text must not contain terminal control characters\r\nREADY\r\n\r\n  +------------+\r\n  | drunkcodex |\r\n  | File A.    |\r\n  +------------+\r\n\r\n  +------------+\r\n  | drunkcodex |\r\n  | File B.    |\r\n  +------------+\r\nRESUMED\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0,
+      "text": "warning: skipped unsafe prompt line 4 from /tmp/drunkcodex-walkthrough-fezgtcjj/prompts.txt: prompt text must not contain terminal control characters\r\n"
+    },
+    {
+      "seconds": 0.0166,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.1708,
+      "text": "\r\n  +------------+\r\n  | drunkcodex |\r\n  | File A.    |\r\n  +------------+\r\n"
+    },
+    {
+      "seconds": 0.3758,
+      "text": "\r\n  +------------+\r\n  | drunkcodex |\r\n  | File B.    |\r\n  +------------+\r\n"
+    },
+    {
+      "seconds": 0.819,
+      "text": "RESUMED\r\n"
+    }
+  ]
+}

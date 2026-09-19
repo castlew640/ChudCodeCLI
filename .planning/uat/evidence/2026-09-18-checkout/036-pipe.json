@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "--prompt-mode",
+    "missing",
+    "/usr/bin/python3",
+    "-c",
+    "open('/tmp/drunkcodex-walkthrough-fezgtcjj/invalid-must-not-launch','w').close()"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "invalid cli.prompt_mode: expected append or replace\n"
+}

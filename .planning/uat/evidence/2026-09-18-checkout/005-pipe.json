@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "--dry-run",
+    "codex",
+    "--help"
+  ],
+  "returncode": 0,
+  "stdout": "DrunkCodex dry run\nattempted command: \"codex\"\nresolved executable: /home/castlewr/.local/bin/codex\nforwarded args:\narg0=\"--help\"\ncwd: /tmp/drunkcodex-walkthrough-fezgtcjj\nwrapper mode: transparent\nconfig file: /tmp/drunkcodex-walkthrough-fezgtcjj/config/drunkcodex/drunkcodex.toml\nprompt rendering: on\nquiet after: 30s\nrepeat after: 30s\nmax prompts: unlimited per quiet stretch\nprompt pack: drinking\nprompt mode: append\nprompt count: 12\ncolor: auto\nlaunch: not executed (--dry-run)\n",
+  "stderr": ""
+}

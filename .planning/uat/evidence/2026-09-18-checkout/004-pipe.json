@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "--dry-run",
+    "/usr/bin/python3",
+    "-c",
+    "open('/tmp/drunkcodex-walkthrough-fezgtcjj/diagnostic-must-not-launch', 'w').close()",
+    "value with spaces"
+  ],
+  "returncode": 0,
+  "stdout": "DrunkCodex dry run\nattempted command: \"/usr/bin/python3\"\nresolved executable: /usr/bin/python3\nforwarded args:\narg0=\"-c\"\narg1=\"open('/tmp/drunkcodex-walkthrough-fezgtcjj/diagnostic-must-not-launch', 'w').close()\"\narg2=\"value with spaces\"\ncwd: /tmp/drunkcodex-walkthrough-fezgtcjj\nwrapper mode: transparent\nconfig file: /tmp/drunkcodex-walkthrough-fezgtcjj/config/drunkcodex/drunkcodex.toml\nprompt rendering: on\nquiet after: 30s\nrepeat after: 30s\nmax prompts: unlimited per quiet stretch\nprompt pack: drinking\nprompt mode: append\nprompt count: 12\ncolor: auto\nlaunch: not executed (--dry-run)\n",
+  "stderr": ""
+}

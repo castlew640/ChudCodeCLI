@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "--quiet-after",
+    "150ms",
+    "--repeat-after",
+    "200ms",
+    "--max-prompts",
+    "2",
+    "--color",
+    "never",
+    "--prompt-mode",
+    "replace",
+    "--prompt",
+    "Walkthrough prompt.",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import sys,time; print('OUT'); print('ERR',file=sys.stderr); time.sleep(.8); print('DONE'); sys.exit(17)"
+  ],
+  "returncode": 17,
+  "stdout": "OUT\nDONE\n",
+  "stderr": "ERR\n"
+}

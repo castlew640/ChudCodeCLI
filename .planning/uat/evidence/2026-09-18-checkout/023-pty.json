@@ -1,0 +1,64 @@
+{
+  "argv": [
+    "--quiet-after",
+    "50ms",
+    "--repeat-after",
+    "75ms",
+    "--max-prompts",
+    "9",
+    "--color",
+    "never",
+    "--prompt-pack",
+    "focus",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(1.4)"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "READY\r\n\r\n  +--------------------------------------------+\r\n  | drunkcodex                                 |\r\n  | Quiet stretch. Review the next small step. |\r\n  +--------------------------------------------+\r\n\r\n  +------------------------------------------+\r\n  | drunkcodex                               |\r\n  | Codex is thinking. Scan your diff queue. |\r\n  +------------------------------------------+\r\n\r\n  +---------------------------------------------------+\r\n  | drunkcodex                                        |\r\n  | No output yet. Name the next commit in your head. |\r\n  +---------------------------------------------------+\r\n\r\n  +---------------------------------------------------------+\r\n  | drunkcodex                                              |\r\n  | Still quiet. Check whether the failing test is obvious. |\r\n  +---------------------------------------------------------+\r\n\r\n  +--------------------------------------------+\r\n  | drunkcodex                                 |\r\n  | Contemplation mode. Keep the context warm. |\r\n  +--------------------------------------------+\r\n\r\n  +---------------------------------------------------------+\r\n  | drunkcodex                                              |\r\n  | The terminal paused. Re-read the TODO you meant to fix. |\r\n  +---------------------------------------------------------+\r\n\r\n  +---------------------------------------------------+\r\n  | drunkcodex                                        |\r\n  | No output yet. Pick the next assertion you trust. |\r\n  +---------------------------------------------------+\r\n\r\n  +------------------------------------------------------------+\r\n  | drunkcodex                                                 |\r\n  | Codex is away at the chalkboard. Keep one eye on the goal. |\r\n  +------------------------------------------------------------+\r\n\r\n  +--------------------------------------------+\r\n  | drunkcodex                                 |\r\n  | Quiet stretch. Review the next small step. |\r\n  +--------------------------------------------+\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0152,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.0658,
+      "text": "\r\n  +--------------------------------------------+\r\n  | drunkcodex                                 |\r\n  | Quiet stretch. Review the next small step. |\r\n  +--------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.1386,
+      "text": "\r\n  +------------------------------------------+\r\n  | drunkcodex                               |\r\n  | Codex is thinking. Scan your diff queue. |\r\n  +------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.2141,
+      "text": "\r\n  +---------------------------------------------------+\r\n  | drunkcodex                                        |\r\n  | No output yet. Name the next commit in your head. |\r\n  +---------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.2897,
+      "text": "\r\n  +---------------------------------------------------------+\r\n  | drunkcodex                                              |\r\n  | Still quiet. Check whether the failing test is obvious. |\r\n  +---------------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.3652,
+      "text": "\r\n  +--------------------------------------------+\r\n  | drunkcodex                                 |\r\n  | Contemplation mode. Keep the context warm. |\r\n  +--------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.4407,
+      "text": "\r\n  +---------------------------------------------------------+\r\n  | drunkcodex                                              |\r\n  | The terminal paused. Re-read the TODO you meant to fix. |\r\n  +---------------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.5161,
+      "text": "\r\n  +---------------------------------------------------+\r\n  | drunkcodex                                        |\r\n  | No output yet. Pick the next assertion you trust. |\r\n  +---------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.5917,
+      "text": "\r\n  +------------------------------------------------------------+\r\n  | drunkcodex                                                 |\r\n  | Codex is away at the chalkboard. Keep one eye on the goal. |\r\n  +------------------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.6672,
+      "text": "\r\n  +--------------------------------------------+\r\n  | drunkcodex                                 |\r\n  | Quiet stretch. Review the next small step. |\r\n  +--------------------------------------------+\r\n"
+    }
+  ]
+}

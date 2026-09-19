@@ -1,0 +1,88 @@
+{
+  "argv": [
+    "--quiet-after",
+    "50ms",
+    "--repeat-after",
+    "75ms",
+    "--max-prompts",
+    "14",
+    "--color",
+    "never",
+    "--prompt-mode",
+    "append",
+    "--prompt",
+    "Custom A.",
+    "--prompt",
+    "Custom B.",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(1.6)"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "READY\r\n\r\n  +-------------+\r\n  | drunkcodex  |\r\n  | Take a sip. |\r\n  +-------------+\r\n\r\n  +--------------+\r\n  | drunkcodex   |\r\n  | DRINK BITCH. |\r\n  +--------------+\r\n\r\n  +-------------------------------------------------------+\r\n  | drunkcodex                                            |\r\n  | You only have a problem if the tests admit it. DRINK. |\r\n  +-------------------------------------------------------+\r\n\r\n  +----------------------------------------------+\r\n  | drunkcodex                                   |\r\n  | Codex went silent. The cup has jurisdiction. |\r\n  +----------------------------------------------+\r\n\r\n  +------------------------------------+\r\n  | drunkcodex                         |\r\n  | The terminal blinked first. Drink. |\r\n  +------------------------------------+\r\n\r\n  +-------------------------------------+\r\n  | drunkcodex                          |\r\n  | No output yet. Take a tactical sip. |\r\n  +-------------------------------------+\r\n\r\n  +--------------------------------------------------+\r\n  | drunkcodex                                       |\r\n  | Codex is thinking. Your beverage is being paged. |\r\n  +--------------------------------------------------+\r\n\r\n  +--------------------------------------------------+\r\n  | drunkcodex                                       |\r\n  | Silence in the courtroom. The drink is evidence. |\r\n  +--------------------------------------------------+\r\n\r\n  +------------------------------------------+\r\n  | drunkcodex                               |\r\n  | The spinner is lying to both of us. Sip. |\r\n  +------------------------------------------+\r\n\r\n  +-------------------------------------------+\r\n  | drunkcodex                                |\r\n  | Still brewing. Blame the model and drink. |\r\n  +-------------------------------------------+\r\n\r\n  +-----------------------------------------------------------+\r\n  | drunkcodex                                                |\r\n  | Codex entered dramatic pause mode. Mouthful intermission. |\r\n  +-----------------------------------------------------------+\r\n\r\n  +---------------------------------------+\r\n  | drunkcodex                            |\r\n  | No new bytes. The void demands a sip. |\r\n  +---------------------------------------+\r\n\r\n  +------------+\r\n  | drunkcodex |\r\n  | Custom A.  |\r\n  +------------+\r\n\r\n  +------------+\r\n  | drunkcodex |\r\n  | Custom B.  |\r\n  +------------+\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0457,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.1002,
+      "text": "\r\n  +-------------+\r\n  | drunkcodex  |\r\n  | Take a sip. |\r\n  +-------------+\r\n"
+    },
+    {
+      "seconds": 0.1675,
+      "text": "\r\n  +--------------+\r\n  | drunkcodex   |\r\n  | DRINK BITCH. |\r\n  +--------------+\r\n"
+    },
+    {
+      "seconds": 0.2432,
+      "text": "\r\n  +-------------------------------------------------------+\r\n  | drunkcodex                                            |\r\n  | You only have a problem if the tests admit it. DRINK. |\r\n  +-------------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.3192,
+      "text": "\r\n  +----------------------------------------------+\r\n  | drunkcodex                                   |\r\n  | Codex went silent. The cup has jurisdiction. |\r\n  +----------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.3946,
+      "text": "\r\n  +------------------------------------+\r\n  | drunkcodex                         |\r\n  | The terminal blinked first. Drink. |\r\n  +------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.4705,
+      "text": "\r\n  +-------------------------------------+\r\n  | drunkcodex                          |\r\n  | No output yet. Take a tactical sip. |\r\n  +-------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.5463,
+      "text": "\r\n  +--------------------------------------------------+\r\n  | drunkcodex                                       |\r\n  | Codex is thinking. Your beverage is being paged. |\r\n  +--------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.6221,
+      "text": "\r\n  +--------------------------------------------------+\r\n  | drunkcodex                                       |\r\n  | Silence in the courtroom. The drink is evidence. |\r\n  +--------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.698,
+      "text": "\r\n  +------------------------------------------+\r\n  | drunkcodex                               |\r\n  | The spinner is lying to both of us. Sip. |\r\n  +------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.774,
+      "text": "\r\n  +-------------------------------------------+\r\n  | drunkcodex                                |\r\n  | Still brewing. Blame the model and drink. |\r\n  +-------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.8498,
+      "text": "\r\n  +-----------------------------------------------------------+\r\n  | drunkcodex                                                |\r\n  | Codex entered dramatic pause mode. Mouthful intermission. |\r\n  +-----------------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.9255,
+      "text": "\r\n  +---------------------------------------+\r\n  | drunkcodex                            |\r\n  | No new bytes. The void demands a sip. |\r\n  +---------------------------------------+\r\n"
+    },
+    {
+      "seconds": 1.0013,
+      "text": "\r\n  +------------+\r\n  | drunkcodex |\r\n  | Custom A.  |\r\n  +------------+\r\n"
+    },
+    {
+      "seconds": 1.0773,
+      "text": "\r\n  +------------+\r\n  | drunkcodex |\r\n  | Custom B.  |\r\n  +------------+\r\n"
+    }
+  ]
+}

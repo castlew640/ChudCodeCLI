@@ -1,0 +1,66 @@
+{
+  "argv": [
+    "--quiet-after",
+    "150ms",
+    "--repeat-after",
+    "200ms",
+    "--max-prompts",
+    "2",
+    "--color",
+    "never",
+    "--prompt-mode",
+    "replace",
+    "--prompt",
+    "Walkthrough prompt.",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import os, time\nlast = None\nuntil = time.monotonic() + 1.7\nwhile time.monotonic() < until:\n    dimensions = tuple(os.get_terminal_size())\n    if dimensions != last:\n        print('SIZE:%s,%s' % dimensions, flush=True)\n        last = dimensions\n    time.sleep(.02)\n"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "SIZE:100,30\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\nSIZE:120,40\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\nSIZE:35,12\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\nSIZE:100,30\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0305,
+      "text": "SIZE:100,30\r\n"
+    },
+    {
+      "seconds": 0.1983,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 0.3458,
+      "text": "SIZE:120,40\r\n"
+    },
+    {
+      "seconds": 0.5033,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 0.7113,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 0.7132,
+      "text": "SIZE:35,12\r\n"
+    },
+    {
+      "seconds": 0.8838,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 1.1562,
+      "text": "SIZE:100,30\r\n"
+    },
+    {
+      "seconds": 1.309,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 1.5318,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    }
+  ]
+}

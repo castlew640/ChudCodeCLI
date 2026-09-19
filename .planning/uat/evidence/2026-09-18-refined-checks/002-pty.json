@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "--quiet-after",
+    "50ms",
+    "--repeat-after",
+    "75ms",
+    "--max-prompts",
+    "2",
+    "--color",
+    "never",
+    "--prompt-mode",
+    "replace",
+    "--prompt",
+    "Custom A.",
+    "--prompt",
+    "Custom B.",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(1.6)"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "READY\r\n\r\n  +------------+\r\n  | drunkcodex |\r\n  | Custom A.  |\r\n  +------------+\r\n\r\n  +------------+\r\n  | drunkcodex |\r\n  | Custom B.  |\r\n  +------------+\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.0733,
+      "text": "\r\n  +------------+\r\n  | drunkcodex |\r\n  | Custom A.  |\r\n  +------------+\r\n"
+    },
+    {
+      "seconds": 0.138,
+      "text": "\r\n  +------------+\r\n  | drunkcodex |\r\n  | Custom B.  |\r\n  +------------+\r\n"
+    }
+  ]
+}

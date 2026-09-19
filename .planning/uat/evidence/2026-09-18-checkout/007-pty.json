@@ -1,0 +1,54 @@
+{
+  "argv": [
+    "--quiet-after",
+    "300ms",
+    "--repeat-after",
+    "350ms",
+    "--max-prompts",
+    "2",
+    "--color",
+    "never",
+    "--prompt-mode",
+    "replace",
+    "--prompt",
+    "Walkthrough prompt.",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('FIRST'); time.sleep(1.2); print('RESET'); time.sleep(1.2); print('END')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "FIRST\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\nRESET\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\nEND\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0153,
+      "text": "FIRST\r\n"
+    },
+    {
+      "seconds": 0.3226,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 0.6786,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 1.2151,
+      "text": "RESET\r\n"
+    },
+    {
+      "seconds": 1.5245,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 1.8888,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 2.41,
+      "text": "END\r\n"
+    }
+  ]
+}

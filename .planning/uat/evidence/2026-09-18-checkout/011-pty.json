@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "--quiet-after",
+    "150ms",
+    "--repeat-after",
+    "200ms",
+    "--max-prompts",
+    "2",
+    "--color",
+    "never",
+    "--prompt-mode",
+    "replace",
+    "--prompt",
+    "Walkthrough prompt.",
+    "--off",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(.8); print('RESUMED')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "READY\r\nRESUMED\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0304,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.8257,
+      "text": "RESUMED\r\n"
+    }
+  ]
+}

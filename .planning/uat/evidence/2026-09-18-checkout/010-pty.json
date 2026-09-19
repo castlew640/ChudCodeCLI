@@ -1,0 +1,54 @@
+{
+  "argv": [
+    "--quiet-after",
+    "150ms",
+    "--repeat-after",
+    "200ms",
+    "--max-prompts",
+    "2",
+    "--color",
+    "never",
+    "--prompt-mode",
+    "replace",
+    "--prompt",
+    "Walkthrough prompt.",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import os,time; open('/tmp/drunkcodex-walkthrough-fezgtcjj/interrupt-child.pid','w').write(str(os.getpid())); print('WAITING'); time.sleep(30)"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "WAITING\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n^CTraceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\nKeyboardInterrupt\r\nDrunkCodex child terminated by Interrupt.\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0456,
+      "text": "WAITING\r\n"
+    },
+    {
+      "seconds": 0.2022,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 0.3928,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 0.6035,
+      "text": "^C"
+    },
+    {
+      "seconds": 0.6039,
+      "text": "Traceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n"
+    },
+    {
+      "seconds": 0.604,
+      "text": "KeyboardInterrupt\r\n"
+    },
+    {
+      "seconds": 0.6497,
+      "text": "DrunkCodex child terminated by Interrupt.\r\n"
+    }
+  ]
+}

@@ -128,3 +128,10 @@ Resume file: None
 ## Operator Next Steps
 
 - Start the next milestone with /gsd-new-milestone
+
+## Latest User Walkthrough
+
+- Started 2026-09-18 (America/New_York): full user walkthrough of v1.0 and follow-up quick tasks through GSD verify-work.
+- Session: [2026-09-18-full-walkthrough-UAT.md](./uat/2026-09-18-full-walkthrough-UAT.md)
+- Completed by the agent at the user's request: 20/20 Linux walkthrough checks passed, including real Codex in inline mode, source installation, and the published Linux release checksum/smoke. No human visual approval or macOS/Windows testing is claimed.
+- Automated baseline: `cargo test --locked` passed all 77 tests; `cargo fmt --check` passed. Milestone completion remains archived. Published `v0.1.0` predates the newer popup bubbles and expanded `drinking` pack.

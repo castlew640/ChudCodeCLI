@@ -1,0 +1,36 @@
+{
+  "binary": "/tmp/drunkcodex-uat-5sGdyGBd/install/bin/drunkcodex",
+  "fixtures": "/tmp/drunkcodex-walkthrough-9wm1k2yk",
+  "results": [
+    {
+      "test": 1,
+      "name": "Version and help",
+      "result": "pass",
+      "seconds": 0.005,
+      "evidence_calls": [
+        1,
+        2
+      ]
+    },
+    {
+      "test": 2,
+      "name": "Config and dry-run",
+      "result": "pass",
+      "seconds": 0.008,
+      "evidence_calls": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "test": 4,
+      "name": "First popup",
+      "result": "pass",
+      "seconds": 0.905,
+      "evidence_calls": [
+        6
+      ]
+    }
+  ]
+}

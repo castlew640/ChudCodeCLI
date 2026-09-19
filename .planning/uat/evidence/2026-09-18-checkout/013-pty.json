@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "--quiet-after",
+    "100ms",
+    "--repeat-after",
+    "2s",
+    "--max-prompts",
+    "1",
+    "--prompt-mode",
+    "replace",
+    "--prompt",
+    "Walkthrough prompt.",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(.8); print('RESUMED')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "READY\r\n\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\nRESUMED\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0152,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.1511,
+      "text": "\r\n  +---------------------+\r\n  | drunkcodex          |\r\n  | Walkthrough prompt. |\r\n  +---------------------+\r\n"
+    },
+    {
+      "seconds": 0.821,
+      "text": "RESUMED\r\n"
+    }
+  ]
+}

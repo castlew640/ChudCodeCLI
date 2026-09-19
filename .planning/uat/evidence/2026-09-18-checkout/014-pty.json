@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "--quiet-after",
+    "100ms",
+    "--repeat-after",
+    "2s",
+    "--max-prompts",
+    "1",
+    "--prompt-mode",
+    "replace",
+    "--prompt",
+    "Walkthrough prompt.",
+    "--color",
+    "always",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(.8); print('RESUMED')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "READY\r\n\r\n  \u001b[2m+---------------------+\u001b[0m\r\n  \u001b[2m|\u001b[0m \u001b[36mdrunkcodex         \u001b[0m \u001b[2m|\u001b[0m\r\n  \u001b[2m|\u001b[0m Walkthrough prompt. \u001b[2m|\u001b[0m\r\n  \u001b[2m+---------------------+\u001b[0m\r\nRESUMED\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0304,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.152,
+      "text": "\r\n  \u001b[2m+---------------------+\u001b[0m\r\n  \u001b[2m|\u001b[0m \u001b[36mdrunkcodex         \u001b[0m \u001b[2m|\u001b[0m\r\n  \u001b[2m|\u001b[0m Walkthrough prompt. \u001b[2m|\u001b[0m\r\n  \u001b[2m+---------------------+\u001b[0m\r\n"
+    },
+    {
+      "seconds": 0.8228,
+      "text": "RESUMED\r\n"
+    }
+  ]
+}

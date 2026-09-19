@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "--quiet-after",
+    "0s",
+    "/usr/bin/python3",
+    "-c",
+    "open('/tmp/drunkcodex-walkthrough-fezgtcjj/invalid-must-not-launch','w').close()"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "invalid cli.quiet_after\n"
+}

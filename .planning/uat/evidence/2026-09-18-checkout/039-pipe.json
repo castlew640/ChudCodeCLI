@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "not-a-real-command-drunkcodex-uat"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "DrunkCodex could not launch `not-a-real-command-drunkcodex-uat`: cannot find binary path\nattempted command: not-a-real-command-drunkcodex-uat\nguidance: check that Codex is installed and that PATH contains the command.\nguidance: use the delimiter form `drunkcodex -- not-a-real-command-drunkcodex-uat ...` when forwarding arguments that look like wrapper flags.\n"
+}

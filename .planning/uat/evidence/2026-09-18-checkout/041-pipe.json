@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "--",
+    "/usr/bin/python3",
+    "-c",
+    "import json,os,sys; print(json.dumps({'args':sys.argv[1:], 'cwd':os.getcwd(), 'env':os.environ['UAT_VALUE']})); sys.exit(37)",
+    "value with spaces",
+    "--off",
+    "literal'quote",
+    "",
+    "$(literal)"
+  ],
+  "returncode": 37,
+  "stdout": "{\"args\": [\"value with spaces\", \"--off\", \"literal'quote\", \"\", \"$(literal)\"], \"cwd\": \"/tmp/drunkcodex-walkthrough-fezgtcjj\", \"env\": \"walkthrough-only\"}\n",
+  "stderr": ""
+}

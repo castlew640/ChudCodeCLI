@@ -1,0 +1,64 @@
+{
+  "argv": [
+    "--quiet-after",
+    "50ms",
+    "--repeat-after",
+    "75ms",
+    "--max-prompts",
+    "9",
+    "--color",
+    "never",
+    "--prompt-pack",
+    "hydration",
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import time; print('READY'); time.sleep(1.4)"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "terminal_restored": true,
+  "text": "READY\r\n\r\n  +--------------------------------------------------+\r\n  | drunkcodex                                       |\r\n  | Quiet stretch. Water checkpoint if you want one. |\r\n  +--------------------------------------------------+\r\n\r\n  +-------------------------------------------------+\r\n  | drunkcodex                                      |\r\n  | Codex is thinking. Tiny hydration intermission. |\r\n  +-------------------------------------------------+\r\n\r\n  +---------------------------------------------+\r\n  | drunkcodex                                  |\r\n  | No output yet. Give your shoulders a reset. |\r\n  +---------------------------------------------+\r\n\r\n  +----------------------------------------------------+\r\n  | drunkcodex                                         |\r\n  | Still quiet. Sip water, coffee, or whatever helps. |\r\n  +----------------------------------------------------+\r\n\r\n  +----------------------------------------------+\r\n  | drunkcodex                                   |\r\n  | Contemplation mode. Breathe, blink, hydrate. |\r\n  +----------------------------------------------+\r\n\r\n  +----------------------------------------------------+\r\n  | drunkcodex                                         |\r\n  | The cursor is parked. Water is a valid side quest. |\r\n  +----------------------------------------------------+\r\n\r\n  +-------------------------------------------------+\r\n  | drunkcodex                                      |\r\n  | No new bytes. Tiny posture and hydration audit. |\r\n  +-------------------------------------------------+\r\n\r\n  +-----------------------------------------------------------+\r\n  | drunkcodex                                                |\r\n  | Codex is mulling it over. Your water bottle gets a cameo. |\r\n  +-----------------------------------------------------------+\r\n\r\n  +--------------------------------------------------+\r\n  | drunkcodex                                       |\r\n  | Quiet stretch. Water checkpoint if you want one. |\r\n  +--------------------------------------------------+\r\n",
+  "chunks": [
+    {
+      "seconds": 0.0303,
+      "text": "READY\r\n"
+    },
+    {
+      "seconds": 0.0921,
+      "text": "\r\n  +--------------------------------------------------+\r\n  | drunkcodex                                       |\r\n  | Quiet stretch. Water checkpoint if you want one. |\r\n  +--------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.1634,
+      "text": "\r\n  +-------------------------------------------------+\r\n  | drunkcodex                                      |\r\n  | Codex is thinking. Tiny hydration intermission. |\r\n  +-------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.2388,
+      "text": "\r\n  +---------------------------------------------+\r\n  | drunkcodex                                  |\r\n  | No output yet. Give your shoulders a reset. |\r\n  +---------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.3143,
+      "text": "\r\n  +----------------------------------------------------+\r\n  | drunkcodex                                         |\r\n  | Still quiet. Sip water, coffee, or whatever helps. |\r\n  +----------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.3897,
+      "text": "\r\n  +----------------------------------------------+\r\n  | drunkcodex                                   |\r\n  | Contemplation mode. Breathe, blink, hydrate. |\r\n  +----------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.4652,
+      "text": "\r\n  +----------------------------------------------------+\r\n  | drunkcodex                                         |\r\n  | The cursor is parked. Water is a valid side quest. |\r\n  +----------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.5407,
+      "text": "\r\n  +-------------------------------------------------+\r\n  | drunkcodex                                      |\r\n  | No new bytes. Tiny posture and hydration audit. |\r\n  +-------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.6162,
+      "text": "\r\n  +-----------------------------------------------------------+\r\n  | drunkcodex                                                |\r\n  | Codex is mulling it over. Your water bottle gets a cameo. |\r\n  +-----------------------------------------------------------+\r\n"
+    },
+    {
+      "seconds": 0.6917,
+      "text": "\r\n  +--------------------------------------------------+\r\n  | drunkcodex                                       |\r\n  | Quiet stretch. Water checkpoint if you want one. |\r\n  +--------------------------------------------------+\r\n"
+    }
+  ]
+}

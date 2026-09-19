@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "--prompt",
+    "bad\u001btext",
+    "/usr/bin/python3",
+    "-c",
+    "open('/tmp/drunkcodex-walkthrough-fezgtcjj/invalid-must-not-launch','w').close()"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "invalid cli.prompt[0]: prompt text must not contain terminal control characters\n"
+}

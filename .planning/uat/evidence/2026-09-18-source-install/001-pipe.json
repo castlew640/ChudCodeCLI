@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "--version"
+  ],
+  "returncode": 0,
+  "stdout": "drunkcodex 0.1.0\n",
+  "stderr": ""
+}
