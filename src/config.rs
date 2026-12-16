@@ -727,8 +727,8 @@ pub fn render_duration(duration: Duration) -> String {
 
 pub fn render_max_prompts(max_prompts: Option<usize>) -> String {
     match max_prompts {
-        Some(max_prompts) => format!("{max_prompts} per quiet stretch"),
-        None => "unlimited per quiet stretch".to_owned(),
+        Some(max_prompts) => format!("{max_prompts} per stretch"),
+        None => "unlimited per stretch".to_owned(),
     }
 }
 

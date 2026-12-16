@@ -251,6 +251,85 @@ fn prompt_thread_stops_without_late_prompt_output() {
     assert!(bytes.lock().unwrap().is_empty());
 }
 
+#[test]
+fn parent_terminal_writer_reports_working_titles_and_shows_a_corner_box_on_full_screen_programs() {
+    let bytes = Arc::new(Mutex::new(Vec::new()));
+    let mut writer = ParentTerminalWriter::with_screen_size(
+        SharedBufferWriter {
+            bytes: Arc::clone(&bytes),
+        },
+        24,
+        80,
+    );
+    let written_since =
+        |mark: usize| String::from_utf8(bytes.lock().unwrap()[mark..].to_vec()).unwrap();
+
+    let busy = writer
+        .write_child_output("\x1b[?1049h\x1b[H\x1b]0;\u{280b} Fix the tests | repo\x07".as_bytes())
+        .unwrap();
+    assert_eq!(busy, Some(true));
+
+    let mark = bytes.lock().unwrap().len();
+    let shown_at = Instant::now();
+    writer
+        .write_prompt_line(
+            PromptEvent {
+                prompt: "Corner prompt.".to_owned(),
+                prompt_index: 0,
+                sequence_number: 1,
+                color: PromptColor::Plain,
+            },
+            PromptColor::Plain,
+        )
+        .unwrap();
+    let drawn = written_since(mark);
+    // An 18-column box, one column in from the right edge of 80: 1-based column 62.
+    assert!(
+        drawn.contains("\x1b[2;62H\x1b[m| drunkcodex     |"),
+        "{drawn:?}"
+    );
+    assert!(
+        drawn.contains("\x1b[3;62H\x1b[m| Corner prompt. |"),
+        "{drawn:?}"
+    );
+    assert!(
+        !drawn.contains("\r\n"),
+        "no line breaks: nothing may scroll"
+    );
+
+    let busy = writer
+        .write_child_output(b"\x1b]0;Fix the tests | repo\x07")
+        .unwrap();
+    assert_eq!(busy, Some(false));
+
+    let mark = bytes.lock().unwrap().len();
+    writer.tick(shown_at + Duration::from_secs(1)).unwrap();
+    assert_eq!(written_since(mark), "", "still inside its display time");
+
+    writer
+        .tick(shown_at + drunkcodex::screen::OVERLAY_VISIBLE_FOR + Duration::from_secs(1))
+        .unwrap();
+    let erased = written_since(mark);
+    assert!(erased.contains("\x1b[1;62H\x1b[m\x1b[K"), "{erased:?}");
+    assert!(!erased.contains("drunkcodex"));
+
+    let mark = bytes.lock().unwrap().len();
+    writer.finish().unwrap();
+    assert_eq!(written_since(mark), "", "nothing left to erase");
+}
+
+#[test]
+fn passthrough_writer_relays_child_bytes_exactly_and_never_reports_titles() {
+    let mut writer = ParentTerminalWriter::passthrough(Vec::new());
+    let bytes = "\x1b[?1049h\x1b]0;\u{280b} busy\x07partial \x1b[3".as_bytes();
+
+    assert_eq!(writer.write_child_output(bytes).unwrap(), None);
+    writer.tick(Instant::now()).unwrap();
+    writer.finish().unwrap();
+
+    assert_eq!(writer.into_inner(), bytes);
+}
+
 #[derive(Default)]
 struct CountingWriter {
     writes: Arc<AtomicUsize>,

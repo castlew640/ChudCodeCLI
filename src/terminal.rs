@@ -15,6 +15,7 @@ use crate::prompt::{
     PromptColor, PromptConfig, PromptEvent, PromptHandle, PromptSession, render_prompt_line,
 };
 use crate::runner::{ChildExitStatus, LaunchError, RunStatus, ensure_program_resolvable};
+use crate::screen::ScreenMirror;
 use crate::signals::SignalState;
 use crate::silence::{SilenceConfig, SilenceHandle, SilenceSession};
 
@@ -24,13 +25,36 @@ const RELAY_TERMINATION_GRACE: Duration = Duration::from_secs(2);
 pub type OutputActivityHook = Arc<dyn Fn(Instant) + Send + Sync + 'static>;
 pub type SharedParentTerminalWriter<W> = Arc<Mutex<ParentTerminalWriter<W>>>;
 
+const DEFAULT_SCREEN_ROWS: u16 = 24;
+const DEFAULT_SCREEN_COLS: u16 = 80;
+
+/// The single writer for DrunkCodex's own terminal output. Child output and
+/// prompts both go through it, so they never interleave mid-write.
 pub struct ParentTerminalWriter<W> {
     inner: W,
+    screen: Option<ScreenMirror>,
 }
 
 impl<W> ParentTerminalWriter<W> {
+    /// A writer that mirrors an 80x24 screen.
     pub fn new(inner: W) -> Self {
-        Self { inner }
+        Self::with_screen_size(inner, DEFAULT_SCREEN_ROWS, DEFAULT_SCREEN_COLS)
+    }
+
+    /// A writer that mirrors the child's screen, for placing prompts safely.
+    pub fn with_screen_size(inner: W, rows: u16, cols: u16) -> Self {
+        Self {
+            inner,
+            screen: Some(ScreenMirror::new(rows, cols)),
+        }
+    }
+
+    /// A writer that only passes child output through, for prompt-free runs.
+    pub fn passthrough(inner: W) -> Self {
+        Self {
+            inner,
+            screen: None,
+        }
     }
 
     pub fn into_inner(self) -> W {
@@ -39,14 +63,68 @@ impl<W> ParentTerminalWriter<W> {
 }
 
 impl<W: Write> ParentTerminalWriter<W> {
-    pub fn write_child_output(&mut self, bytes: &[u8]) -> io::Result<()> {
-        self.inner.write_all(bytes)?;
-        self.inner.flush()
+    /// Writes child output unchanged, plus any prompt drawing that has to
+    /// happen around it. Returns the child's new working state if its window
+    /// title changed it.
+    pub fn write_child_output(&mut self, bytes: &[u8]) -> io::Result<Option<bool>> {
+        let Some(screen) = &mut self.screen else {
+            self.inner.write_all(bytes)?;
+            self.inner.flush()?;
+            return Ok(None);
+        };
+
+        let mut out = Vec::with_capacity(bytes.len() + 64);
+        let busy_change = screen.child_output(bytes, &mut out);
+        self.write_out(&out)?;
+        Ok(busy_change)
     }
 
     pub fn write_prompt_line(&mut self, event: PromptEvent, color: PromptColor) -> io::Result<()> {
-        let line = render_prompt_line(&event.prompt, color);
-        self.inner.write_all(line.as_bytes())?;
+        let Some(screen) = &mut self.screen else {
+            let line = render_prompt_line(&event.prompt, color);
+            return self.write_out(line.as_bytes());
+        };
+
+        let mut out = Vec::new();
+        screen.show_prompt(&event.prompt, color, Instant::now(), &mut out);
+        self.write_out(&out)
+    }
+
+    /// Removes a corner prompt box that has been shown long enough.
+    pub fn tick(&mut self, now: Instant) -> io::Result<()> {
+        let Some(screen) = &mut self.screen else {
+            return Ok(());
+        };
+
+        let mut out = Vec::new();
+        screen.tick(now, &mut out);
+        self.write_out(&out)
+    }
+
+    pub fn resize(&mut self, rows: u16, cols: u16) {
+        if let Some(screen) = &mut self.screen {
+            screen.resize(rows, cols);
+        }
+    }
+
+    /// Erases a corner prompt box that is still showing. Called after the
+    /// child exits and its output has been relayed.
+    pub fn finish(&mut self) -> io::Result<()> {
+        let Some(screen) = &mut self.screen else {
+            return Ok(());
+        };
+
+        let mut out = Vec::new();
+        screen.finish(&mut out);
+        self.write_out(&out)
+    }
+
+    fn write_out(&mut self, bytes: &[u8]) -> io::Result<()> {
+        if bytes.is_empty() {
+            return Ok(());
+        }
+
+        self.inner.write_all(bytes)?;
         self.inner.flush()
     }
 }
@@ -69,12 +147,17 @@ where
 
     let thread = thread::spawn(move || {
         while !stop_requested_for_thread.load(Ordering::SeqCst) {
-            if let Some(event) = prompt_handle.tick(Instant::now()) {
+            let now = Instant::now();
+            let event = prompt_handle.tick(now);
+            {
                 let mut output = output.lock().map_err(|_| {
                     io::Error::new(io::ErrorKind::Other, "parent terminal writer lock poisoned")
                 })?;
-                let color = event.color;
-                output.write_prompt_line(event, color)?;
+                if let Some(event) = event {
+                    let color = event.color;
+                    output.write_prompt_line(event, color)?;
+                }
+                output.tick(now)?;
             }
 
             thread::sleep(poll_interval);
@@ -303,7 +386,11 @@ pub fn run_pty_relay(
         })?;
     drop(slave);
 
-    let parent_output = Arc::new(Mutex::new(ParentTerminalWriter::new(io::stdout())));
+    let parent_output = Arc::new(Mutex::new(if prompt_enabled {
+        ParentTerminalWriter::with_screen_size(io::stdout(), initial_size.rows, initial_size.cols)
+    } else {
+        ParentTerminalWriter::passthrough(io::stdout())
+    }));
     let output_thread = spawn_output_thread(
         reader,
         options.output_activity_hook.clone(),
@@ -323,7 +410,7 @@ pub fn run_pty_relay(
         spawn_stdin_thread(writer);
     }
 
-    wait_for_pty_child(
+    let status = wait_for_pty_child(
         &mut child,
         master.as_ref(),
         initial_size,
@@ -333,7 +420,14 @@ pub fn run_pty_relay(
         output_thread,
         prompt_thread,
         prompt_session.handle(),
-    )
+        &parent_output,
+    );
+
+    if let Ok(mut output) = parent_output.lock() {
+        let _ = output.finish();
+    }
+
+    status
 }
 
 fn spawn_output_thread(
@@ -356,10 +450,18 @@ fn spawn_output_thread(
                     if let Some(hook) = &output_activity_hook {
                         hook(now);
                     }
-                    let mut output = output.lock().map_err(|_| {
-                        io::Error::new(io::ErrorKind::Other, "parent terminal writer lock poisoned")
-                    })?;
-                    output.write_child_output(&buffer[..bytes_read])?;
+                    let busy_change = output
+                        .lock()
+                        .map_err(|_| {
+                            io::Error::new(
+                                io::ErrorKind::Other,
+                                "parent terminal writer lock poisoned",
+                            )
+                        })?
+                        .write_child_output(&buffer[..bytes_read])?;
+                    if let Some(busy) = busy_change {
+                        prompt_handle.record_busy(now, busy);
+                    }
                 }
                 Err(source) if source.kind() == io::ErrorKind::Interrupted => continue,
                 Err(_) => return Ok(()),
@@ -385,6 +487,7 @@ fn wait_for_pty_child(
     output_thread: thread::JoinHandle<io::Result<()>>,
     prompt_thread: Option<PromptThread>,
     prompt_handle: PromptHandle,
+    output: &SharedParentTerminalWriter<io::Stdout>,
 ) -> Result<RunStatus, LaunchError> {
     let mut prompt_thread = prompt_thread;
 
@@ -411,6 +514,9 @@ fn wait_for_pty_child(
             let current_size = current_pty_size();
             if current_size != last_size && master.resize(current_size).is_ok() {
                 last_size = current_size;
+                if let Ok(mut output) = output.lock() {
+                    output.resize(current_size.rows, current_size.cols);
+                }
             }
         }
 

@@ -13,15 +13,18 @@ use crate::config::{
 };
 use crate::prompt::{PromptColor, PromptConfig};
 
-const ABOUT: &str = "DrunkCodex renders playful silence prompts while wrapping Codex or OpenCode.";
+const ABOUT: &str =
+    "DrunkCodex renders playful prompts while you wait, wrapping Codex or OpenCode.";
 
 const LONG_ABOUT: &str = "\
-DrunkCodex renders playful silence prompts while wrapping Codex or OpenCode
+DrunkCodex renders playful prompts while you wait, wrapping Codex or OpenCode
 in a PTY relay.
 
-DrunkCodex launches your command normally, watches child-output silence, and prints
-playful drinking-game prompts during quiet stretches in interactive PTY
-mode.
+DrunkCodex launches your command normally and, in interactive PTY mode, prints
+playful drinking-game prompts while the agent works. Codex marks its window
+title with a spinner while it works; commands that never do get prompts after
+stretches of output silence instead. Full-screen programs get a small box in the
+top-right corner that is erased after a few seconds.
 
 When stdin, stdout, and stderr are terminals, it runs the wrapped command in a
 PTY-backed interactive relay. In that interactive PTY mode, prompts render only
@@ -33,7 +36,7 @@ relay and does not render prompts.
 
 It forwards argv, cwd, environment, input, output, exit status, and termination
 intent. Prompt rendering can be disabled with --off, ANSI styling can be
-disabled with --no-color or NO_COLOR, and --max-prompts caps prompts per quiet
+disabled with --no-color or NO_COLOR, and --max-prompts caps prompts per
 stretch.
 
 Persistent config loading, environment overrides, scalar CLI overrides, and
@@ -90,7 +93,8 @@ pub struct Cli {
     #[arg(long)]
     pub show_config: bool,
 
-    /// Override the first silence interval for this run, such as 5s, 500ms, or 1m.
+    /// Override the wait before the first prompt (work time, or output silence for
+    /// commands that do not report work) for this run, such as 5s, 500ms, or 1m.
     #[arg(long, value_name = "DURATION", allow_hyphen_values = true)]
     pub quiet_after: Option<String>,
 
@@ -106,7 +110,7 @@ pub struct Cli {
     #[arg(long)]
     pub no_color: bool,
 
-    /// Cap prompts per quiet stretch.
+    /// Cap prompts per stretch of agent work or output silence.
     #[arg(long, value_name = "COUNT", value_parser = parse_positive_usize, allow_hyphen_values = true)]
     pub max_prompts: Option<usize>,
 

@@ -2,8 +2,9 @@
 
 DrunkCodex is a small terminal wrapper for Codex and OpenCode. It launches your
 normal `codex` or `opencode` command, keeps the interactive session in a PTY when
-terminal handles allow it, watches child-output silence, and renders playful silence prompts
-when the wrapped command has been quiet.
+terminal handles allow it, and renders playful prompts while you wait on the agent:
+while Codex reports that it is working, or after output silence for commands that
+don't report it.
 
 The prompt surface is configurable: persistent TOML defaults,
 environment overrides, one-run CLI overrides, local prompt packs, custom prompt
@@ -100,7 +101,7 @@ shell alias mutation to the release surface.
 |---------|--------|--------|
 | Linux | x64 GNU Linux archive is published in the first release set. | Verify with `sha256sum -c` before unpacking; local binary smoke testing was skipped for v0.1.0. |
 | macOS | Apple Silicon and Intel macOS archives are published in the first release set. | Verify with `shasum -a 256 -c` before unpacking; local binary smoke testing was skipped for v0.1.0. |
-| PTY prompt rendering | Enabled when stdin, stdout, and stderr are terminals. | Prompts render as popup-style terminal bubbles written only to DrunkCodex parent-terminal output. |
+| PTY prompt rendering | Enabled when stdin, stdout, and stderr are terminals. | Prompts render as a corner box on full-screen programs and as popup-style terminal bubbles otherwise, written only to DrunkCodex parent-terminal output. |
 | fallback/non-TTY | fallback and non-TTY sessions do not render prompts. | The wrapper still forwards argv, cwd, environment, output, and exit status. |
 | Windows | Not included in the first release set. | Windows is not release-verified for v1. |
 
@@ -173,28 +174,46 @@ user-defined.
 
 OpenCode coverage uses local CLI fixtures to check argument forwarding, inherited
 environment, input, exit codes, and silence prompts in a PTY. Its live terminal
-UI has not been visually verified. Prompts share the terminal with the child;
-full-screen redraws may overwrite them, and any output, including animation,
-resets the silence timer. Use `drunkcodex --off opencode` to disable prompts.
+UI has not been visually verified, and it has not been checked for a working
+spinner in its window title. Without one, prompts follow output silence, which
+any animation resets. Use `drunkcodex --off opencode` to disable prompts.
 
 ## Prompt Controls
 
-In interactive PTY mode, DrunkCodex renders playful silence prompts as
-popup-style terminal bubbles after a quiet interval. The built-in catalog has
-expanded local prompt variety with deterministic built-in rotation: `drinking`
-keeps the rowdy drinking-game jokes, while `hydration` and `focus` keep
-non-alcoholic framing. `classic` remains accepted as a legacy alias for
-`drinking`. By default, continued silence repeats at the same quiet interval.
-You can configure the first prompt delay with `quiet_after` and the
-continued-silence cadence with `repeat_after`. When child output activity
-resumes, output activity resets prompt state so the next quiet stretch starts
-fresh.
+In interactive PTY mode, DrunkCodex renders playful prompts while you wait on
+the agent.
+
+**When prompts appear.** Codex puts a spinner at the start of its window title
+while it works (for example `⠋ Fix the tests | repo`) and removes it when it
+finishes. Once DrunkCodex sees that spinner, prompts follow the agent's work:
+the first appears after `quiet_after` of continuous work, more follow every
+`repeat_after`, and none appear while the agent waits for you. Each new task
+starts a fresh stretch. Commands that never show the spinner fall back to output
+silence: the first prompt appears after `quiet_after` without output, continued
+silence repeats every `repeat_after`, and output activity resets prompt state so
+the next quiet stretch starts fresh. Silence alone does not work for Codex: it
+redraws its status line several times a second while it works and goes quiet
+while it waits for you. If a future Codex release drops the title spinner,
+prompts fall back to silence timing.
+
+**How prompts look.** On full-screen programs, including Codex's default
+interface, each prompt is a small box in the top-right corner. It is drawn in
+place without scrolling anything, drawn again if the program draws over it, and
+erased after 10 seconds by redrawing exactly what was underneath. Everywhere
+else, including Codex's inline mode (`--no-alt-screen`) and ordinary commands,
+prompts print as popup-style terminal bubbles between lines of output. Either
+way, prompt bytes are only written between complete escape sequences.
+
+The built-in catalog has expanded local prompt variety with
+deterministic built-in rotation: `drinking` keeps the rowdy drinking-game jokes,
+while `hydration` and `focus` keep non-alcoholic framing. `classic` remains
+accepted as a legacy alias for `drinking`. By default, prompts repeat at the
+same interval as the first one.
 
 Implemented prompt controls include `--off`, `--quiet-after`, `--repeat-after`,
 `--max-prompts`, `--no-color`, `--color`, `--prompt-pack`, `--prompt-mode`,
 repeatable `--prompt`, and `--prompts-file`.
 
-Child output activity resets prompt state for the next quiet stretch.
 Fallback note: fallback and non-TTY sessions do not render prompts.
 
 Disable prompts for one run:
@@ -215,15 +234,15 @@ The `NO_COLOR=1` environment variable also disables prompt ANSI styling:
 NO_COLOR=1 drunkcodex codex
 ```
 
-Cap prompts during one quiet stretch:
+Cap prompts during one stretch:
 
 ```sh
 drunkcodex --max-prompts 2 codex
 ```
 
-`--max-prompts` is per quiet stretch. After the child produces output, the counter
-resets for the next quiet stretch. Without `--max-prompts`, Phase 3 does not set
-a default prompt cap.
+`--max-prompts` caps each stretch: one stretch of agent work, or one quiet
+stretch for commands without the working spinner. The counter resets when the
+next stretch starts. Without `--max-prompts`, there is no prompt cap.
 
 The default `drinking` pack is terminal flavor for the drinking-game premise,
 not an instruction or pressure to drink alcohol. Use `hydration`, `focus`, or
@@ -409,14 +428,16 @@ Current behavior:
   PTY-compatible session.
 - Keyboard input is forwarded to the PTY writer during interactive sessions.
 - Child PTY output is copied to wrapper stdout as bytes are read.
-- In interactive PTY mode, prompt bubbles are serialized with child output
-  through DrunkCodex parent-terminal output.
+- In interactive PTY mode, prompts are serialized with child output through
+  DrunkCodex parent-terminal output, and only written between complete escape
+  sequences.
 - Prompt bytes are never sent to child stdin or the child PTY stream.
 - Initial PTY size comes from the current terminal size, with an 80x24 fallback.
 - Terminal resize is handled best-effort and is not treated as a fatal session
   error.
 - Fallback and non-TTY sessions do not render prompts.
-- Observable child output resets the silence clock and prompt state.
+- For commands without a working spinner in the window title, observable child
+  output resets the silence clock and prompt state.
 - If the child exits with an exit code, DrunkCodex exits with that same code.
 - If the child terminates by signal on Unix, DrunkCodex reports the signal and
   maps it to a conventional non-zero status.
@@ -481,7 +502,8 @@ These features are planned for later phases or remain out of scope:
 - remote prompt downloads or a prompt marketplace
 
 DrunkCodex does not use live token accounting or unstable internal Codex
-signals. The v1 trigger remains observable child-output silence.
+signals. It reads only what Codex already writes to your terminal: the window
+title's working spinner, with observable child-output silence as the fallback.
 
 ## Responsible Consumption
 
@@ -491,5 +513,5 @@ your own boundaries, and stop whenever the joke stops being useful.
 
 The controls are yours: use `--off` to disable prompts for a run, choose the
 `hydration` or `focus` packs for non-alcoholic framing, set `--max-prompts` to
-cap a quiet stretch, provide custom prompts, or use config overrides for your
+cap each stretch, provide custom prompts, or use config overrides for your
 own defaults.

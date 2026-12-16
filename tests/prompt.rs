@@ -2,8 +2,8 @@ use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use drunkcodex::prompt::{
-    DRINKING_PROMPTS, PromptCatalog, PromptColor, PromptConfig, PromptPackName, PromptTracker,
-    render_prompt_line, validate_prompt_text,
+    DRINKING_PROMPTS, PromptBox, PromptCatalog, PromptColor, PromptConfig, PromptPackName,
+    PromptTracker, PromptTrigger, render_prompt_line, validate_prompt_text,
 };
 use drunkcodex::silence::SilenceConfig;
 
@@ -270,4 +270,116 @@ fn styled_prompt_rendering_uses_indented_bubble_and_crlf_framing() {
     assert!(rendered.contains("take a sip while Codex thinks"));
     assert!(rendered.ends_with("\r\n"));
     assert!(rendered.as_bytes().contains(&0x1b));
+}
+
+#[test]
+fn working_signal_switches_prompts_from_quiet_stretches_to_work_stretches() {
+    let start = Instant::now();
+    let seconds = Duration::from_secs;
+    let mut tracker = PromptTracker::new(
+        PromptConfig {
+            first_after: seconds(10),
+            repeat_after: seconds(10),
+            ..PromptConfig::default()
+        },
+        start,
+    );
+    assert_eq!(tracker.trigger(), PromptTrigger::Silence);
+
+    tracker.record_busy(start + seconds(2), true);
+    assert_eq!(tracker.trigger(), PromptTrigger::Working { busy: true });
+
+    // An agent redraws its status line while it works; that must not reset the clock.
+    tracker.record_output_activity(start + seconds(11));
+    assert_eq!(tracker.tick(start + seconds(11)), None);
+    let first = tracker.tick(start + seconds(12)).unwrap();
+    assert_eq!((first.prompt_index, first.sequence_number), (0, 1));
+    assert_eq!(tracker.tick(start + seconds(15)), None);
+    let second = tracker.tick(start + seconds(22)).unwrap();
+    assert_eq!((second.prompt_index, second.sequence_number), (1, 2));
+
+    // Waiting for the user is not a wait for the agent: no prompts, however long.
+    tracker.record_busy(start + seconds(23), false);
+    assert_eq!(tracker.trigger(), PromptTrigger::Working { busy: false });
+    assert_eq!(tracker.tick(start + seconds(600)), None);
+
+    // The next task starts a fresh stretch.
+    tracker.record_busy(start + seconds(700), true);
+    assert_eq!(tracker.tick(start + seconds(709)), None);
+    let again = tracker.tick(start + seconds(710)).unwrap();
+    assert_eq!((again.prompt_index, again.sequence_number), (0, 1));
+}
+
+#[test]
+fn repeated_busy_reports_do_not_restart_the_work_clock() {
+    let start = Instant::now();
+    let mut tracker = PromptTracker::new(
+        PromptConfig {
+            first_after: Duration::from_secs(10),
+            repeat_after: Duration::from_secs(10),
+            ..PromptConfig::default()
+        },
+        start,
+    );
+
+    tracker.record_busy(start, true);
+    tracker.record_busy(start + Duration::from_secs(9), true);
+
+    assert!(tracker.tick(start + Duration::from_secs(10)).is_some());
+}
+
+#[test]
+fn not_working_reports_before_any_work_keep_quiet_stretch_prompts() {
+    let start = Instant::now();
+    let mut tracker = PromptTracker::new(
+        PromptConfig {
+            first_after: Duration::from_secs(10),
+            repeat_after: Duration::from_secs(10),
+            ..PromptConfig::default()
+        },
+        start,
+    );
+
+    tracker.record_busy(start + Duration::from_secs(1), false);
+
+    assert_eq!(tracker.trigger(), PromptTrigger::Silence);
+    assert!(tracker.tick(start + Duration::from_secs(10)).is_some());
+}
+
+#[test]
+fn max_prompts_caps_each_work_stretch() {
+    let start = Instant::now();
+    let mut tracker = PromptTracker::new(
+        PromptConfig {
+            first_after: Duration::from_secs(1),
+            repeat_after: Duration::from_secs(1),
+            max_prompts: Some(2),
+            ..PromptConfig::default()
+        },
+        start,
+    );
+
+    tracker.record_busy(start, true);
+    assert!(tracker.tick(start + Duration::from_secs(1)).is_some());
+    assert!(tracker.tick(start + Duration::from_secs(2)).is_some());
+    assert_eq!(tracker.tick(start + Duration::from_secs(3)), None);
+
+    tracker.record_busy(start + Duration::from_secs(4), false);
+    tracker.record_busy(start + Duration::from_secs(5), true);
+    assert!(tracker.tick(start + Duration::from_secs(6)).is_some());
+}
+
+#[test]
+fn prompt_box_cuts_long_prompts_to_the_requested_width() {
+    let prompt_box = PromptBox::new(&"sip ".repeat(30), Some(40));
+
+    assert_eq!(prompt_box.width(), 40);
+    let [top, label, text, bottom] = prompt_box.lines(PromptColor::Plain);
+    assert_eq!(top.chars().count(), 40);
+    assert_eq!(label.chars().count(), 40);
+    assert!(text.ends_with("... |"), "{text:?}");
+    assert_eq!(top, bottom);
+
+    let short = PromptBox::new("Sip.", Some(40));
+    assert_eq!(short.width(), "drunkcodex".len() + 4);
 }

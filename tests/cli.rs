@@ -17,7 +17,7 @@ fn help_shows_supported_wrapper_usage() {
         .success()
         .stdout(contains("wrapping Codex or OpenCode"))
         .stdout(contains("PTY-backed interactive relay"))
-        .stdout(contains("renders playful silence prompts"))
+        .stdout(contains("renders playful prompts while you wait"))
         .stdout(contains("--dry-run"))
         .stdout(contains("--show-config"))
         .stdout(contains("--quiet-after <DURATION>"))
@@ -132,7 +132,7 @@ fn help_describes_active_phase_three_prompt_rendering() {
         .arg("--help")
         .assert()
         .success()
-        .stdout(contains("renders playful silence prompts"))
+        .stdout(contains("renders playful prompts while you wait"))
         .stdout(contains("interactive PTY mode"))
         .stdout(contains("NO_COLOR"))
         .stdout(contains("drunkcodex --off codex"))
@@ -146,14 +146,20 @@ fn help_describes_active_phase_three_prompt_rendering() {
 fn readme_documents_active_phase_three_prompt_contract() {
     let readme = fs::read_to_string("README.md").unwrap();
 
-    assert_contains(&readme, "renders playful silence prompts");
+    assert_contains(&readme, "renders playful prompts while you wait");
     assert_contains(&readme, "popup-style terminal bubbles");
+    assert_contains(&readme, "spinner at the start of its window title");
+    assert_contains(&readme, "none appear while the agent waits for you");
+    assert_contains(&readme, "fall back to output\nsilence");
+    assert_contains(&readme, "small box in the top-right corner");
+    assert_contains(&readme, "erased after 10 seconds");
+    assert_contains(&readme, "only written between complete escape sequences");
     assert_contains(&readme, "expanded local prompt variety");
     assert_contains(&readme, "`--off`");
     assert_contains(&readme, "`--no-color`");
     assert_contains(&readme, "`NO_COLOR=1`");
-    assert_contains(&readme, "`--max-prompts` is per quiet stretch");
-    assert_contains(&readme, "same quiet interval");
+    assert_contains(&readme, "`--max-prompts` caps each stretch");
+    assert_contains(&readme, "same interval");
     assert_contains(&readme, "output activity resets prompt state");
     assert_contains(&readme, "deterministic built-in rotation");
     assert_contains(&readme, "default `drinking` pack");
@@ -298,7 +304,7 @@ fn max_prompts_sets_positive_per_quiet_stretch_cap() {
         .args(["--max-prompts", "2", "--dry-run", "codex"])
         .assert()
         .success()
-        .stdout(contains("max prompts: 2 per quiet stretch"));
+        .stdout(contains("max prompts: 2 per stretch"));
 }
 
 #[test]
@@ -485,7 +491,7 @@ fn show_config_prints_values_only() {
         .stdout(contains("prompt rendering: on"))
         .stdout(contains("quiet after: 30s"))
         .stdout(contains("repeat after: 30s"))
-        .stdout(contains("max prompts: unlimited per quiet stretch"))
+        .stdout(contains("max prompts: unlimited per stretch"))
         .stdout(contains("prompt pack: drinking"))
         .stdout(contains("prompt mode: append"))
         .stdout(contains("color: auto"))
@@ -531,7 +537,7 @@ color = "never"
         .success()
         .stdout(contains("quiet after: 5s"))
         .stdout(contains("repeat after: 7s"))
-        .stdout(contains("max prompts: 4 per quiet stretch"))
+        .stdout(contains("max prompts: 4 per stretch"))
         .stdout(contains("color: auto"))
         .stdout(contains("quiet after: 10s").not())
         .stdout(contains("quiet after: 15s").not());
@@ -562,7 +568,7 @@ fn dry_run_includes_resolved_config_details() {
         .stdout(contains("config file:"))
         .stdout(contains("quiet after: 3s"))
         .stdout(contains("repeat after: 4s"))
-        .stdout(contains("max prompts: 2 per quiet stretch"))
+        .stdout(contains("max prompts: 2 per stretch"))
         .stdout(contains("color: never"))
         .stdout(contains("launch: not executed (--dry-run)"));
 }

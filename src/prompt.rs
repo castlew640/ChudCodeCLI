@@ -190,6 +190,19 @@ impl Default for PromptCatalog {
     }
 }
 
+/// What starts the prompt clock.
+///
+/// Every session starts in `Silence`: prompts follow quiet stretches in the
+/// child's output. Once the child reports that it is working (see
+/// `crate::screen::is_working_title`), the session switches to `Working` for
+/// good: prompts follow stretches of work, and output no longer resets the
+/// clock, because agents animate their status line while they work.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PromptTrigger {
+    Silence,
+    Working { busy: bool },
+}
+
 #[derive(Debug)]
 pub struct PromptTracker {
     config: PromptConfig,
@@ -197,6 +210,7 @@ pub struct PromptTracker {
     emitted_in_stretch: usize,
     prompt_index: usize,
     active: bool,
+    trigger: PromptTrigger,
 }
 
 impl PromptTracker {
@@ -208,14 +222,41 @@ impl PromptTracker {
             emitted_in_stretch: 0,
             prompt_index: 0,
             active: true,
+            trigger: PromptTrigger::Silence,
         }
     }
 
+    pub fn trigger(&self) -> PromptTrigger {
+        self.trigger
+    }
+
     pub fn record_output_activity(&mut self, now: Instant) {
+        if !self.active || self.trigger != PromptTrigger::Silence {
+            return;
+        }
+
+        self.start_stretch(now);
+    }
+
+    /// Records a change in whether the child reports that it is working.
+    pub fn record_busy(&mut self, now: Instant, busy: bool) {
         if !self.active {
             return;
         }
 
+        match (self.trigger, busy) {
+            (PromptTrigger::Working { busy: true }, true) | (PromptTrigger::Silence, false) => {}
+            (_, true) => {
+                self.trigger = PromptTrigger::Working { busy: true };
+                self.start_stretch(now);
+            }
+            (PromptTrigger::Working { .. }, false) => {
+                self.trigger = PromptTrigger::Working { busy: false };
+            }
+        }
+    }
+
+    fn start_stretch(&mut self, now: Instant) {
         self.next_prompt_at = now + self.config.first_after;
         self.emitted_in_stretch = 0;
         self.prompt_index = 0;
@@ -223,6 +264,10 @@ impl PromptTracker {
 
     pub fn tick(&mut self, now: Instant) -> Option<PromptEvent> {
         if !self.active || !self.config.enabled {
+            return None;
+        }
+
+        if self.trigger == (PromptTrigger::Working { busy: false }) {
             return None;
         }
 
@@ -281,6 +326,16 @@ impl PromptHandle {
         }
     }
 
+    pub fn record_busy(&self, now: Instant, busy: bool) {
+        let Some(tracker) = &self.tracker else {
+            return;
+        };
+
+        if let Ok(mut tracker) = tracker.lock() {
+            tracker.record_busy(now, busy);
+        }
+    }
+
     pub fn tick(&self, now: Instant) -> Option<PromptEvent> {
         let Some(tracker) = &self.tracker else {
             return None;
@@ -335,19 +390,73 @@ impl Drop for PromptSession {
     }
 }
 
-pub fn render_prompt_line(prompt: &str, color: PromptColor) -> String {
-    let label = "drunkcodex";
-    let content_width = prompt.chars().count().max(label.chars().count());
-    let border = "-".repeat(content_width + 2);
+const PROMPT_LABEL: &str = "drunkcodex";
 
-    match color {
-        PromptColor::Styled => format!(
-            "\r\n  \x1b[2m+{border}+\x1b[0m\r\n  \x1b[2m|\x1b[0m \x1b[36m{label:<content_width$}\x1b[0m \x1b[2m|\x1b[0m\r\n  \x1b[2m|\x1b[0m {prompt:<content_width$} \x1b[2m|\x1b[0m\r\n  \x1b[2m+{border}+\x1b[0m\r\n"
-        ),
-        PromptColor::Plain => format!(
-            "\r\n  +{border}+\r\n  | {label:<content_width$} |\r\n  | {prompt:<content_width$} |\r\n  +{border}+\r\n"
-        ),
+/// The four-line prompt box, shared by the printed popup and the corner box.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PromptBox {
+    text: String,
+    content_width: usize,
+}
+
+impl PromptBox {
+    /// Builds a box for `prompt`. With `max_width`, long prompts are cut short
+    /// with "..." so the whole box, borders included, fits in that many columns.
+    pub fn new(prompt: &str, max_width: Option<usize>) -> Self {
+        let label_width = PROMPT_LABEL.chars().count();
+        let text = match max_width {
+            Some(max_width) => {
+                let max_text = max_width.saturating_sub(4).max(label_width);
+                if prompt.chars().count() > max_text {
+                    let kept: String = prompt.chars().take(max_text.saturating_sub(3)).collect();
+                    format!("{kept}...")
+                } else {
+                    prompt.to_owned()
+                }
+            }
+            None => prompt.to_owned(),
+        };
+        let content_width = text.chars().count().max(label_width);
+
+        Self {
+            text,
+            content_width,
+        }
     }
+
+    /// Total width in columns, borders included.
+    pub fn width(&self) -> usize {
+        self.content_width + 4
+    }
+
+    pub fn lines(&self, color: PromptColor) -> [String; 4] {
+        let width = self.content_width;
+        let border = "-".repeat(width + 2);
+        let text = &self.text;
+
+        match color {
+            PromptColor::Styled => [
+                format!("\x1b[2m+{border}+\x1b[0m"),
+                format!("\x1b[2m|\x1b[0m \x1b[36m{PROMPT_LABEL:<width$}\x1b[0m \x1b[2m|\x1b[0m"),
+                format!("\x1b[2m|\x1b[0m {text:<width$} \x1b[2m|\x1b[0m"),
+                format!("\x1b[2m+{border}+\x1b[0m"),
+            ],
+            PromptColor::Plain => [
+                format!("+{border}+"),
+                format!("| {PROMPT_LABEL:<width$} |"),
+                format!("| {text:<width$} |"),
+                format!("+{border}+"),
+            ],
+        }
+    }
+}
+
+/// The printed popup used on the main screen: the box on its own lines,
+/// indented two columns, with CRLF framing for raw mode.
+pub fn render_prompt_line(prompt: &str, color: PromptColor) -> String {
+    let [top, label, text, bottom] = PromptBox::new(prompt, None).lines(color);
+
+    format!("\r\n  {top}\r\n  {label}\r\n  {text}\r\n  {bottom}\r\n")
 }
 
 pub fn resolve_prompt_color(no_color: bool, no_color_env: Option<&str>) -> PromptColor {

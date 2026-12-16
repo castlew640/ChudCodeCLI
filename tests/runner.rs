@@ -96,6 +96,77 @@ fn missing_command_reports_attempted_command_and_path_guidance() {
 
 #[cfg(unix)]
 #[test]
+fn prompts_follow_the_agent_working_signal_not_output_silence() {
+    let bin_dir = TempDir::new().unwrap();
+    let config_home = TempDir::new().unwrap();
+    write_working_fake_agent(bin_dir.path());
+
+    let output = run_drunkcodex_under_pty(
+        bin_dir.path(),
+        config_home.path(),
+        [
+            "--quiet-after",
+            "400ms",
+            "--repeat-after",
+            "400ms",
+            "--prompt-mode",
+            "replace",
+            "--prompt",
+            "Sip one.",
+            "--prompt",
+            "Sip two.",
+            "--prompt",
+            "Sip three.",
+            "--prompt",
+            "Sip four.",
+            "--prompt",
+            "Sip five.",
+            "--prompt",
+            "Sip six.",
+            "--color",
+            "never",
+            "codex",
+        ],
+    );
+
+    let done = output
+        .find("\x1b[5;1Hdone")
+        .unwrap_or_else(|| panic!("fake agent never finished: {output:?}"));
+    let first_prompt = output
+        .find("| Sip one.")
+        .unwrap_or_else(|| panic!("no prompt while the agent worked: {output:?}"));
+    assert!(
+        first_prompt < done,
+        "the first prompt must appear while the agent is still working, despite constant output"
+    );
+    assert!(
+        output.contains("\x1b[2;"),
+        "prompts on a full-screen program are drawn in place: {output:?}"
+    );
+    assert!(
+        !output.contains("\r\n  +--"),
+        "no printed popup on a full-screen program: {output:?}"
+    );
+
+    let (working, waiting) = output.split_at(done);
+    for prompt in [
+        "Sip one.",
+        "Sip two.",
+        "Sip three.",
+        "Sip four.",
+        "Sip five.",
+        "Sip six.",
+    ] {
+        assert!(
+            !waiting.contains(prompt) || working.contains(prompt),
+            "{prompt:?} was first shown after the agent stopped working: {output:?}"
+        );
+    }
+    assert!(output.contains("fake-agent: exit"), "{output:?}");
+}
+
+#[cfg(unix)]
+#[test]
 fn resolved_quiet_after_controls_first_pty_prompt_interval() {
     let bin_dir = TempDir::new().unwrap();
     let config_home = TempDir::new().unwrap();
@@ -223,6 +294,37 @@ printf 'fake-codex: start\\n'
 sleep 1
 printf 'fake-codex: resumed\\n'
 ",
+    )
+    .unwrap();
+
+    let mut permissions = fs::metadata(&path).unwrap().permissions();
+    permissions.set_mode(0o755);
+    fs::set_permissions(path, permissions).unwrap();
+}
+
+/// Behaves like Codex's full-screen UI: a braille spinner in the window title
+/// and a status line redrawn every 100ms while working, then a plain title and
+/// silence while waiting for the user.
+#[cfg(unix)]
+fn write_working_fake_agent(dir: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let path = dir.join("codex");
+    fs::write(
+        &path,
+        r#"#!/bin/sh
+printf '\033[?1049h\033[H\033[2J\033[1;1Hfake-agent ready'
+i=0
+while [ "$i" -lt 14 ]; do
+  printf '\033]0;\342\240\213 task | demo\007\033[5;1Hworking %s' "$i"
+  sleep 0.1
+  i=$((i + 1))
+done
+printf '\033]0;task | demo\007\033[5;1Hdone      '
+sleep 2
+printf '\033[?1049l'
+printf 'fake-agent: exit\n'
+"#,
     )
     .unwrap();
 
