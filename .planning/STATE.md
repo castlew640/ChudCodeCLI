@@ -108,7 +108,7 @@ Recent decisions affecting current work:
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 260701-ita | Improve sip prompt placement | 2026-07-01 | 610953f | [260701-ita-we-need-to-improve-where-the-actual-take](./quick/260701-ita-we-need-to-improve-where-the-actual-take/) |
-| 260701-jb5 | Add terminal popup-style silence prompt | 2026-07-01 | blocked: git metadata read-only | [260701-jb5-add-a-terminal-popup-style-silence-promp](./quick/260701-jb5-add-a-terminal-popup-style-silence-promp/) |
+| 260701-jb5 | Add terminal popup-style silence prompt | 2026-07-01 | 4243ed5, f4455fb | [260701-jb5-add-a-terminal-popup-style-silence-promp](./quick/260701-jb5-add-a-terminal-popup-style-silence-promp/) |
 | 260701-jzv | Make drinking prompt pack explicit | 2026-07-01 | 31e6d1a | [260701-jzv-were-gonna-adjust-some-of-the-messages-a](./quick/260701-jzv-were-gonna-adjust-some-of-the-messages-a/) |
 | 260918-x39 | Add OpenCode CLI support alongside Codex | 2026-09-19 | ab80620 | [260918-x39-add-opencode-cli-support-alongside-codex](./quick/260918-x39-add-opencode-cli-support-alongside-codex/) |
 
