@@ -123,7 +123,8 @@ fn resolved_quiet_after_controls_first_pty_prompt_interval() {
 
     assert!(output.contains("fake-codex: start"), "{output:?}");
     assert!(
-        output.contains("[drunkcodex] < Configured quick prompt. >"),
+        output.contains("| drunkcodex               |")
+            && output.contains("| Configured quick prompt. |"),
         "resolved quiet-after should drive the first PTY prompt before the fake child resumes: {output:?}"
     );
     assert!(output.contains("fake-codex: resumed"), "{output:?}");

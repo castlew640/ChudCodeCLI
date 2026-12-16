@@ -69,7 +69,9 @@ fn parent_terminal_writer_writes_prompt_to_parent_output() {
         .unwrap();
 
     let output = String::from_utf8(writer.into_inner()).unwrap();
-    assert!(output.contains("[drunkcodex] < Optional sip checkpoint. >"));
+    assert!(output.contains("+--------------------------+"));
+    assert!(output.contains("| drunkcodex               |"));
+    assert!(output.contains("| Optional sip checkpoint. |"));
     assert!(output.starts_with("\r\n  "));
     assert!(output.ends_with("\r\n"));
 }
@@ -96,7 +98,7 @@ fn parent_terminal_writer_keeps_child_output_readable_after_prompt() {
     let output = String::from_utf8(writer.into_inner()).unwrap();
     assert!(
         output
-            .contains("\r\n  [drunkcodex] < Optional sip checkpoint. >\r\nchild output resumed\n")
+            .contains("\r\n  +--------------------------+\r\n  | drunkcodex               |\r\n  | Optional sip checkpoint. |\r\n  +--------------------------+\r\nchild output resumed\n")
     );
 }
 
@@ -184,7 +186,7 @@ fn prompt_thread_writes_prompt_events_through_parent_writer() {
     join_prompt_thread(Some(prompt_thread), OsStr::new("codex")).unwrap();
 
     let output = String::from_utf8(bytes.lock().unwrap().clone()).unwrap();
-    assert!(output.contains("[drunkcodex]"));
+    assert!(output.contains("| drunkcodex"));
 }
 
 #[test]
@@ -215,7 +217,8 @@ fn prompt_thread_writes_personalized_prompts_through_parent_writer() {
     join_prompt_thread(Some(prompt_thread), OsStr::new("codex")).unwrap();
 
     let output = String::from_utf8(bytes.lock().unwrap().clone()).unwrap();
-    assert!(output.contains("[drunkcodex] < Custom parent prompt. >"));
+    assert!(output.contains("| drunkcodex            |"));
+    assert!(output.contains("| Custom parent prompt. |"));
     assert!(!output.contains("Codex is thinking"));
 }
 
